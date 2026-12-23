@@ -184,7 +184,7 @@ curl "http://127.0.0.1:8080/api/v1/rec/logs?userId=1&limit=3"
 | `RecallChannel.java` | 通道接口：`name()` + `recall(RecallRequest)`；新通道只需实现它并成为 Spring bean |
 | `RecallRequest.java` | 传给每个通道的输入：`userId`、`nowEpochSec`、`positives`（最近正反馈） |
 | `HotRecallChannel.java` | 热门召回：只查内存热榜（top200），分数按 maxHot 归一；作为“全站流行”基线 |
-| `ItemCfRecallChannel.java` | 协同过滤：最近种子按 `seedDecay^rank` 衰减；查 `item_similarity` 邻居累加；归一化；排除种子/不可用不在这里做？读代码确认过滤器所在层 |
+| `ItemCfRecallChannel.java` | 协同过滤：最近种子按 `seedDecay^rank` 衰减；查 `item_similarity` 邻居累加；归一化；本通道内已跳过种子、未知或不可用视频，后续排序层还会再过滤 |
 | `TagRecallChannel.java` | 内容画像：最近 `historyLimit=100` 条历史、`historyDecay=0.97^rank` 加权，取 top5 标签；按视频 tags 匹配求和 |
 | `NewContentRecallChannel.java` | 新内容：`publishTime` 在 14 天窗口内；分数 = 0.42*新鲜度 + 0.18*播放占比（上限约 0.6，所以通常排不到最前——这是一个刻意调过的结果） |
 | `QuotaFuser.java` | `allocate()` 最大余数法（保证整除、余数给靠前通道）；`fuse()` 按分排序、每路限配额、跨路去重取最高、`selectedByChannel` 在去重前计数、`channels` 记所有来源 |
