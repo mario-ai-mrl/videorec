@@ -1,0 +1,2553 @@
+{
+  "config": {
+    "baseUrl": "http://127.0.0.1:8080",
+    "users": 200,
+    "count": 20,
+    "seed": 42,
+    "sample": "uniform random without replacement from user ids in user_actions.csv"
+  },
+  "metricDefinitions": {
+    "channelShare": "share of returned items by primary recallChannel",
+    "historyOverlap": "returned videos that already appear in the user's seed positive history (action_type >= 4, i.e. rating >= 4); earlier positive items are not excluded",
+    "distinctCategoriesPerUser": "distinct categoryId values among returned items",
+    "fallbackUsers": "users whose response had fallback=true",
+    "maxConsecutiveSameCategory": "longest run of adjacent items in the same category, over all users"
+  },
+  "result": {
+    "requests": 200,
+    "errors": 0,
+    "users": 200,
+    "returnedItems": 4000,
+    "fallbackUsers": 0,
+    "fallbackReasons": {},
+    "distinctItemsReturned": 449,
+    "channelShare": {
+      "hot": {
+        "items": 1676,
+        "share": 0.419
+      },
+      "itemcf": {
+        "items": 1053,
+        "share": 0.2632
+      },
+      "tag": {
+        "items": 1052,
+        "share": 0.263
+      },
+      "new": {
+        "items": 219,
+        "share": 0.0548
+      }
+    },
+    "avgDistinctCategoriesPerUser": 7.75,
+    "avgDistinctAuthorsPerUser": 18.32,
+    "avgHistoryOverlap": 4.36,
+    "usersWithAnyHistoryOverlap": 177,
+    "maxConsecutiveSameCategory": 4
+  },
+  "perUser": [
+    {
+      "userId": 5,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 6,
+        "itemcf": 1,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 27,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 8,
+        "tag": 5
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 54,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 2,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 95,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 7,
+        "itemcf": 6,
+        "hot": 6,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 160,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 4,
+        "hot": 6,
+        "tag": 10
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 205,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "tag": 5,
+        "itemcf": 9
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 218,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 6,
+        "hot": 7,
+        "tag": 6,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 245,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 4,
+        "itemcf": 9
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 261,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 7,
+        "itemcf": 1,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 263,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 4,
+        "itemcf": 6,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 356,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 5,
+        "tag": 10
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 376,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 9,
+        "tag": 6
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 386,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 8,
+        "tag": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 459,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 2,
+        "itemcf": 12,
+        "hot": 5,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 475,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 5,
+        "itemcf": 3,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 521,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 2,
+        "tag": 9,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 543,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 11
+    },
+    {
+      "userId": 567,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 3,
+        "itemcf": 12
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 570,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 7,
+        "hot": 7,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 585,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "itemcf": 6,
+        "tag": 11
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 646,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 3,
+        "itemcf": 8
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 654,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 6,
+        "itemcf": 4,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 702,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 5,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 713,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 4,
+        "itemcf": 6
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 745,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 7,
+        "tag": 7,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 760,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 4,
+        "tag": 5,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 768,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 9,
+        "tag": 2,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 793,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 7,
+        "itemcf": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 828,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 14,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 838,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "itemcf": 3,
+        "tag": 14
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 11
+    },
+    {
+      "userId": 840,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 7,
+        "hot": 6,
+        "itemcf": 7
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 872,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 9,
+        "tag": 5
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 899,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 7,
+        "itemcf": 6,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 913,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 6,
+        "tag": 1,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 914,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 6,
+        "hot": 4,
+        "itemcf": 8,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 917,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 7,
+        "tag": 1,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 939,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 8,
+        "tag": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 1023,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 10,
+        "tag": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1134,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 5,
+        "tag": 1,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 11
+    },
+    {
+      "userId": 1144,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 6,
+        "itemcf": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 1171,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 3,
+        "hot": 9,
+        "tag": 8
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1253,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 1,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 1274,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 4,
+        "itemcf": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 11
+    },
+    {
+      "userId": 1296,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 8,
+        "tag": 4,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 1308,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 4,
+        "tag": 2,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 1311,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 3,
+        "itemcf": 7
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 1324,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 11,
+        "tag": 3
+      },
+      "distinctCategories": 10,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 1333,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 12
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 14
+    },
+    {
+      "userId": 1339,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 5,
+        "tag": 6,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 1402,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 8,
+        "tag": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 1464,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 5,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 1576,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1629,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 3,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 1630,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 9,
+        "itemcf": 2
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 1717,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 8,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 1729,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "itemcf": 11,
+        "tag": 5
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 1742,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 4,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 1764,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "tag": 8,
+        "itemcf": 9
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 1792,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 9,
+        "tag": 6
+      },
+      "distinctCategories": 6,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1797,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 5,
+        "tag": 6
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 1800,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 6
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 1806,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 1,
+        "tag": 2,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 1829,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 7,
+        "tag": 7,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1867,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 2,
+        "itemcf": 16,
+        "tag": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 1877,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 4,
+        "itemcf": 5,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 1906,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 7,
+        "tag": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1908,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "tag": 10,
+        "itemcf": 6
+      },
+      "distinctCategories": 6,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 1962,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 8,
+        "tag": 4,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 1974,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 13
+    },
+    {
+      "userId": 2006,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "tag": 14,
+        "itemcf": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 2007,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "tag": 6,
+        "itemcf": 7,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 2021,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 2,
+        "itemcf": 1,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 2060,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 2,
+        "tag": 5,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2153,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 6,
+        "tag": 7,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 2158,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 7,
+        "tag": 6,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 2167,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 5,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2170,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 5,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2186,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 2,
+        "tag": 1,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 2188,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 5,
+        "itemcf": 2,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2194,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 3,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2212,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 5,
+        "tag": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 2254,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 2,
+        "tag": 1,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2277,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 3,
+        "tag": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 2278,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 4,
+        "new": 2
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 2279,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 7,
+        "itemcf": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2371,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 7,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 2402,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 8,
+        "itemcf": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 2405,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 4,
+        "tag": 6,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2445,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 3,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 2520,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 10,
+        "itemcf": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2578,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 12,
+        "itemcf": 2,
+        "hot": 6
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2585,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 10,
+        "itemcf": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2656,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 9,
+        "tag": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 2657,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 9,
+        "itemcf": 6,
+        "hot": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 2758,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 2,
+        "tag": 5,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 2787,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 11,
+        "tag": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 14
+    },
+    {
+      "userId": 2788,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 6
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 2818,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 4,
+        "itemcf": 2,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 2911,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 5,
+        "itemcf": 10
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 2941,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 6,
+        "itemcf": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 2963,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 7,
+        "tag": 3,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 2966,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 10
+    },
+    {
+      "userId": 2974,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 5,
+        "itemcf": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 2989,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 4,
+        "tag": 8
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 3033,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 11,
+        "tag": 1,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 3064,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 8,
+        "tag": 1,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 3101,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 7,
+        "tag": 4
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 16
+    },
+    {
+      "userId": 3109,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 4,
+        "tag": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3113,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 10,
+        "tag": 2,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3114,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 7,
+        "itemcf": 1,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 3127,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 9,
+        "itemcf": 2,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 3153,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 5,
+        "tag": 3,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 3242,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 3,
+        "itemcf": 7,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3272,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 4,
+        "itemcf": 2,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 13
+    },
+    {
+      "userId": 3287,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 10,
+        "itemcf": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 3437,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 8,
+        "tag": 4,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 3457,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 3,
+        "tag": 8,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 3459,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 5,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 3463,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 5,
+        "itemcf": 3,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3510,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "itemcf": 9,
+        "tag": 7
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 3562,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 3,
+        "tag": 2,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 13
+    },
+    {
+      "userId": 3680,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 7,
+        "itemcf": 5,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3715,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 7,
+        "itemcf": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 15
+    },
+    {
+      "userId": 3717,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 6
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 10
+    },
+    {
+      "userId": 3759,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 8,
+        "itemcf": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 3764,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "tag": 9,
+        "itemcf": 7
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 3787,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 3,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 3835,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "tag": 8,
+        "itemcf": 6
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 3982,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 7,
+        "tag": 8
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4003,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 8,
+        "itemcf": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4043,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 6,
+        "itemcf": 4,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 4090,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "tag": 5,
+        "itemcf": 9,
+        "hot": 3,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 4101,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 3,
+        "hot": 10,
+        "tag": 4,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 4140,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "tag": 11,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 4159,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "itemcf": 11,
+        "tag": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 4175,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 1,
+        "tag": 8,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 4335,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 6,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 4345,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 5,
+        "tag": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 14
+    },
+    {
+      "userId": 4376,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 6,
+        "tag": 1,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4393,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 7,
+        "tag": 4,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 4399,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 8,
+        "itemcf": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 4416,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 6,
+        "itemcf": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 11
+    },
+    {
+      "userId": 4419,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 3,
+        "tag": 12
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 4465,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "tag": 10,
+        "itemcf": 7
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 4468,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "itemcf": 12,
+        "tag": 4
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 4523,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 3,
+        "itemcf": 8,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 4533,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 6,
+        "tag": 7,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 4563,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 8,
+        "tag": 5
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4598,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 5,
+        "tag": 6,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 4599,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "itemcf": 9,
+        "tag": 8
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4647,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 11,
+        "tag": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 4648,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 13,
+        "hot": 4,
+        "tag": 2,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 4730,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 10,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 4781,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 2,
+        "itemcf": 7,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 4789,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 12,
+        "tag": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 4828,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 14,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 4838,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 7,
+        "itemcf": 3,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 4882,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 4886,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 5,
+        "new": 2
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 4907,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "tag": 6,
+        "itemcf": 6
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 4932,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 3,
+        "tag": 6
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 4946,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 8,
+        "itemcf": 5
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 4989,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 9,
+        "tag": 4,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 4991,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 8,
+        "hot": 7,
+        "tag": 2,
+        "new": 3
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5067,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 8,
+        "itemcf": 5,
+        "tag": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5123,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 8,
+        "itemcf": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 5141,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "tag": 3,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 5150,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 5,
+        "itemcf": 1,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 5202,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 3,
+        "itemcf": 5
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 5208,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 8,
+        "tag": 5,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 5235,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 6,
+        "tag": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5239,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "tag": 4,
+        "itemcf": 8,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 10
+    },
+    {
+      "userId": 5243,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 1,
+        "tag": 2,
+        "new": 4
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 5251,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 2,
+        "itemcf": 7,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 5267,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 4,
+        "itemcf": 11,
+        "tag": 5
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 5309,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 5324,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 11,
+        "tag": 3
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 9
+    },
+    {
+      "userId": 5370,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "itemcf": 5,
+        "tag": 6
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5418,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 7,
+        "itemcf": 7,
+        "tag": 5,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 10
+    },
+    {
+      "userId": 5491,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 6,
+        "itemcf": 10,
+        "tag": 3,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 5544,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 4,
+        "tag": 11,
+        "hot": 4,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 5573,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "tag": 8,
+        "itemcf": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 4
+    },
+    {
+      "userId": 5575,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 6,
+        "itemcf": 1,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 5585,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 9,
+        "tag": 5,
+        "hot": 5,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 5600,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 3,
+        "itemcf": 5,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 5
+    },
+    {
+      "userId": 5609,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 5,
+        "itemcf": 8,
+        "tag": 7
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 5638,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 9,
+        "tag": 9,
+        "itemcf": 1,
+        "new": 1
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 1
+    },
+    {
+      "userId": 5720,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 3,
+        "tag": 4,
+        "new": 2
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 3
+    },
+    {
+      "userId": 5746,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 4,
+        "tag": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 5750,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 3,
+        "tag": 7,
+        "itemcf": 10
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 5772,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 5,
+        "hot": 8,
+        "tag": 4,
+        "new": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 5866,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "itemcf": 6,
+        "tag": 7,
+        "hot": 7
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5882,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "itemcf": 5,
+        "tag": 1,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5896,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 7,
+        "itemcf": 1,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 0
+    },
+    {
+      "userId": 5905,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 10,
+        "itemcf": 1,
+        "tag": 9
+      },
+      "distinctCategories": 7,
+      "historyOverlap": 2
+    },
+    {
+      "userId": 5916,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 4,
+        "itemcf": 3,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 5974,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 12,
+        "tag": 5,
+        "itemcf": 2,
+        "new": 1
+      },
+      "distinctCategories": 9,
+      "historyOverlap": 7
+    },
+    {
+      "userId": 5978,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "itemcf": 6,
+        "tag": 3
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 6
+    },
+    {
+      "userId": 5996,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 11,
+        "tag": 7,
+        "new": 2
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 8
+    },
+    {
+      "userId": 6034,
+      "count": 20,
+      "fallback": false,
+      "primary": {
+        "hot": 13,
+        "itemcf": 5,
+        "tag": 1,
+        "new": 1
+      },
+      "distinctCategories": 8,
+      "historyOverlap": 1
+    }
+  ]
+}

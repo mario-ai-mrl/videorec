@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "generator": "scripts/make_test_fixture.py",
+  "seed": 0,
+  "referenceTime": "2027-01-15T08:00:00Z",
+  "referenceEpochSeconds": 1800000000,
+  "note": "Small hand-designed test fixture; NOT MovieLens data.",
+  "counts": {
+    "categories": 6,
+    "users": 7,
+    "videos": 30,
+    "offlineVideos": 1,
+    "blacklistedVideos": 1,
+    "actions": 40,
+    "positiveRatings": 6,
+    "itemSimilarityPairs": 110,
+    "hotVideos": 30,
+    "newWindowAvailableVideos": 8,
+    "actionsInRecentWindow": 35,
+    "positivesInRecentWindow": 5
+  },
+  "columns": {
+    "categories.csv": [
+      "id",
+      "name",
+      "source_genre",
+      "movie_count"
+    ],
+    "users.csv": [
+      "id",
+      "username",
+      "gender",
+      "age",
+      "occupation",
+      "tags",
+      "create_time"
+    ],
+    "videos.csv": [
+      "id",
+      "title",
+      "category_id",
+      "tags",
+      "duration_sec",
+      "author_id",
+      "author_name",
+      "cover_url",
+      "play_count",
+      "like_count",
+      "status",
+      "blacklisted",
+      "publish_time",
+      "create_time"
+    ],
+    "user_actions.csv": [
+      "user_id",
+      "video_id",
+      "action_type",
+      "rating",
+      "play_duration_sec",
+      "scene",
+      "device",
+      "origin",
+      "create_time"
+    ],
+    "item_similarity.csv": [
+      "item_id",
+      "similar_item_id",
+      "score",
+      "cooccur"
+    ],
+    "hot_videos.csv": [
+      "rank_no",
+      "video_id",
+      "score"
+    ]
+  },
+  "files": {
+    "categories.csv": {
+      "bytes": 154,
+      "sha256": "e28d7b19090b2110cc185443f9605a54850de446c11bec4f876e68ffb2b39f77"
+    },
+    "users.csv": {
+      "bytes": 390,
+      "sha256": "20962aeb10b035be86de47451015d86fc39ca0ef5f6b9699d42af56afecd71a3"
+    },
+    "videos.csv": {
+      "bytes": 3289,
+      "sha256": "2197a2a5abea964a74131c2cd2174b811aabae587d8347b8043634e14ae29bdc"
+    },
+    "user_actions.csv": {
+      "bytes": 1620,
+      "sha256": "74c2368d0bc42235361e85c18ccc744fc73ae5c3481f2f552b391ac555bc32e8"
+    },
+    "item_similarity.csv": {
+      "bytes": 1490,
+      "sha256": "037fdf0b40efb860ac81395373e52542b9b04633280853a0a83f92fe53acb405"
+    },
+    "hot_videos.csv": {
+      "bytes": 365,
+      "sha256": "fa2b09329d1e722bb6b3a7b2449b380c6ccb2d353da7dda768f55241583caa1e"
+    }
+  }
+}

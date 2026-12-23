@@ -1,0 +1,9 @@
+# build output
+target/
+# generated MovieLens demo data and the H2 database (raw data never committed)
+.local/
+# IDE / OS noise
+.idea/
+*.iml
+.DS_Store
+*.log

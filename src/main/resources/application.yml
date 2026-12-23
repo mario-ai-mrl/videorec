@@ -1,0 +1,76 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+
+spring:
+  application:
+    name: videorec
+  datasource:
+    # H2 requires the file path to be explicitly relative (./) or absolute. If you point
+    # videorec.data-dir at an absolute directory, also override this URL with that absolute path.
+    url: jdbc:h2:file:./${videorec.data-dir}/db/videorec;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 24
+      pool-name: videorec-pool
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+  jackson:
+    default-property-inclusion: non_null
+
+videorec:
+  data-dir: .local
+  bootstrap:
+    enabled: true
+  clock:
+    # Empty -> use manifest.referenceTime when a manifest exists, else system UTC.
+    # Set to an ISO-8601 instant (e.g. 2026-12-23T12:00:00Z) for deterministic tests/demos.
+    fixed-instant: ""
+  default-count: 20
+  max-count: 50
+  allowed-scenes: home,related,search,push
+  allowed-devices: web,ios,android
+  recall:
+    channel-timeout-ms: 20
+    overall-timeout-ms: 120
+    pool-size: 200
+    # Channel order follows these keys. Weights are normalised, so they need not sum to exactly 1.
+    quota:
+      hot: 0.30
+      itemcf: 0.40
+      tag: 0.20
+      new: 0.10
+    executor-threads: 32
+    executor-queue-capacity: 2000
+  ranking:
+    recall-weight: 0.60
+    hot-weight: 0.25
+    freshness-weight: 0.15
+    freshness-half-life-days: 30
+  rerank:
+    watched-window-days: 7
+    watched-action-types: 3,4,5,6,7
+    max-per-author: 2
+    max-per-category: 4
+    diversity-window: 3
+  itemcf:
+    seed-limit: 20
+    seed-decay: 0.85
+  tag:
+    history-limit: 100
+    history-decay: 0.97
+    top-tags: 5
+  new-content:
+    window-days: 14
+    # New-content score = freshness-weight * freshness + popularity-weight * (playCount / maxPlayCount).
+    # Tuned on a 200-user offline simulation: top new candidates score ~0.6, below the 1.0 top score of
+    # hot/ItemCF/tag, so new content enters the candidate pool but rarely crowds out stronger channels.
+    freshness-weight: 0.42
+    popularity-weight: 0.18

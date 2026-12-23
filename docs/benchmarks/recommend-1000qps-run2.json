@@ -1,0 +1,64 @@
+{
+  "config": {
+    "base_url": "http://127.0.0.1:8080",
+    "endpoint": "/api/v1/recommend?userId=<uniform 1..6040>&scene=home&count=20&device=web",
+    "mode": "fixed-rate",
+    "target_rate_qps": 1000.0,
+    "concurrency": 64,
+    "duration_seconds": 30.0,
+    "warmup_seconds": 8.02,
+    "users": 6040,
+    "seed": 20261224,
+    "timeout_seconds": 10.0
+  },
+  "environment": {
+    "hostname": "mrl",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "cpu_count": 10,
+    "server_health": {
+      "status": "UP",
+      "service": "videorec",
+      "version": "0.1.0",
+      "clockEpochSeconds": 1798027200,
+      "clockIso": "2026-12-23T12:00:00Z",
+      "videos": 3883,
+      "users": 6040,
+      "actions": 1000209,
+      "hotVideos": 200,
+      "similarityRows": 80106,
+      "storage": "h2-file"
+    }
+  },
+  "result": {
+    "requests": 30000,
+    "elapsed_seconds": 30.001,
+    "wall_seconds": 30.001,
+    "achieved_qps": 1000.0,
+    "errors": 0,
+    "error_rate": 0.0,
+    "error_breakdown": {},
+    "fallback_responses": 7,
+    "fallback_rate": 0.000233,
+    "latency_ms": {
+      "mean": 1.93,
+      "min": 0.49,
+      "p50": 1.64,
+      "p90": 2.37,
+      "p95": 2.86,
+      "p99": 6.4,
+      "p999": 26.89,
+      "max": 45.72,
+      "sample_count": 30000
+    }
+  },
+  "slo": {
+    "target_qps": 1000.0,
+    "achieved_qps": 1000.0,
+    "qps_met": true,
+    "target_p99_ms": 150.0,
+    "measured_p99_ms": 6.4,
+    "p99_met": true,
+    "met": true
+  }
+}
