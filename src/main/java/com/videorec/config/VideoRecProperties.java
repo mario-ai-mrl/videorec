@@ -14,6 +14,16 @@ import java.util.Set;
  * Externalised configuration for the recommendation pipeline. Every deployment-varying tunable used
  * by the MVP lives here so that timeouts, quotas, ranking weights and rerank limits can be changed
  * from {@code application.yml} / command-line properties without touching code.
+ *
+ * <p><b>中文学习说明：</b>`@ConfigurationProperties(prefix = "videorec")` 把 `application.yml` 里
+ * `videorec.*` 的 K/V 自动绑定到这个类的嵌套对象上（setter 必须有，Spring Boot 的 JavaBean binding
+ * 靠它们）。为什么集中在一个类？可调策略（配额权重、排序权重、超时、打散上限、衰减率）全部来自
+ * 配置；README 的表格就是这些字段的说明。`@PostConstruct validate()` 在 Bean 初始化后执行，
+ * 对每个可调项做 fail-fast 校验：例如配额 map 必须<b>恰好且按顺序</b>含 hot/itemcf/tag/new（前文
+ * 的 CHANNEL_ORDER 与 yml 的 quota 键顺序共同决定配额顺序）、权重必须为正、count 范围合法。
+ * 学习时注意两处默认值要同步：Java 字段默认值与 `application.yml` 里的值——实际运行以 yml 为准
+ * （它总会覆盖同名字段），Java 默认值只是没写 yml 时的兜底；改默认要两边一起改。这个类本身只是
+ * 配置载体，推荐算法读这里各 getter 的配置；配置错误会启动失败（IllegalStateException）。</p>
  */
 @ConfigurationProperties(prefix = "videorec")
 public class VideoRecProperties {
@@ -36,6 +46,8 @@ public class VideoRecProperties {
 
     @PostConstruct
     public void validate() {
+        // 所有 require 都用同一个 IllegalArgumentException 风格的 IllegalStateException，消息里点明
+        // 具体配置键。这样配错时启动日志一眼能定位（而不是线上运行到某条请求才 NPE/除零）。
         require(maxCount >= 1, "videorec.max-count must be >= 1");
         require(defaultCount >= 1 && defaultCount <= maxCount,
                 "videorec.default-count must be within [1, videorec.max-count]");
@@ -48,9 +60,12 @@ public class VideoRecProperties {
         require(recall.executorThreads >= 1, "videorec.recall.executor-threads must be >= 1");
         require(recall.executorQueueCapacity >= 1, "videorec.recall.executor-queue-capacity must be >= 1");
         Set<String> quotaKeys = recall.quota == null ? Set.of() : recall.quota.keySet();
+        // 用 LinkedHashSet 比较：既要求键集合恰好是这四个通道，也要求 yml 里的书写顺序一致
+        // （LinkedHashMap 保序，Order 就是 allocate/fuse 的顺序）。少一个/多一个/换顺序都会启动失败。
         require(new LinkedHashSet<>(CHANNEL_ORDER).equals(quotaKeys),
                 "videorec.recall.quota must declare exactly these channels in order: " + CHANNEL_ORDER);
         double totalWeight = 0;
+        // 权重允许任意正数（不必和为 1）；allocate 时会按总权重归一后按最大余数法分配整数配额。
         for (Map.Entry<String, Double> e : recall.quota.entrySet()) {
             require(e.getValue() != null && e.getValue() > 0,
                     "videorec.recall.quota." + e.getKey() + " must be > 0");

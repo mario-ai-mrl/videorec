@@ -11,6 +11,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 
+/**
+ * 配额分配与候选融合的纯单元测试。
+ *
+ * <p>中文学习说明：这里固定了“最大余数法”配额的精确结果（例如 200 池 + 30/40/20/10 →
+ * 60/80/40/20；并列时靠前的通道先拿余数），以及非法权重（负数/0/NaN/Infinity/空表）会抛
+ * {@link IllegalArgumentException}。{@code fuse} 部分验证：同一视频被多路命中只保留最高分，
+ * {@code primaryChannel}/{@code reason} 取最高分那一路，{@code channels} 保留所有来源；
+ * 同分时按 videoId 升序（不是按通道顺序）；每个通道最多贡献配额条；{@code selectedByChannel}
+ * 在去重前按“选中上限”计数。无候选/配额为 0 的通道不贡献结果。可对照 {@link QuotaFuser} 的
+ * JavaDoc 逐条看。</p>
+ */
 class QuotaFuserTest {
 
     private final QuotaFuser fuser = new QuotaFuser();

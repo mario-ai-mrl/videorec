@@ -10,6 +10,14 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 重排/打散规则的纯单元测试。
+ *
+ * <p>中文学习说明：每个测试只造 5–10 个候选，专注一条规则——已看过滤、标题归一化去重（保留分高者）、
+ * 同作者上限 2、同类目上限 4、滑动窗口内优先选“不同类目且不同作者”、窗口内都被限额拦时向后找
+ * 下一个可选项、count 截断、空输入。重点体会“规则有先后顺序 + 窗口打散”这种确定性贪心算法
+ * 是如何用小例子把边界钉死的（例如窗口=1 时退化为纯按分取）。</p>
+ */
 class RerankServiceTest {
 
     private final VideoRecProperties props = new VideoRecProperties();

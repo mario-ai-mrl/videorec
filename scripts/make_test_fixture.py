@@ -23,6 +23,16 @@ The fixture intentionally contains edge cases:
   the 7-day boundary and one 1 second outside it, user 7 only has an old click and is used to
   exercise report-then-recommend;
 * the simulated "now" is 2027-01-15T08:00:00Z = epoch 1800000000.
+
+中文学习说明：`mvn test` 不依赖 MovieLens/.local，也不访问网络——它读的就是本脚本生成并提交在
+`src/test/resources/fixture/` 的这份 30 视频 / 7 用户夹具（同样格式的 CSV + manifest.json）。
+所以测试是确定性的、快的，也不会因为真实数据变化而飘。这个脚本是“手工设计的数据”：每个用户/
+视频都有明确用途（user 1 有近期正反馈+旧行为、user 2 无行为→no_history、user 3 只有点击→不算
+正反馈也不够未看、user 4 看完了全部可推视频→filtered_empty、user 5 的已看在 10 天前已过期、
+user 6 卡在 7 天边界、user 7 用来演示“先上报再推荐”；video 29 下架、30 黑名单、3 与 28 是归一化
+后同标题、同作者/同类目故意超过限额）。改推荐规则或测试期望时，先来这里看每个边界值的意图；
+改完夹具后要重跑本脚本（manifest 里的 sha256/计数会更新）。与 prepare_data.py 共享同一套 CSV
+表头和 manifest 字段，但数据不是从 MovieLens 来的——它只是同样的“形状”。
 """
 
 from __future__ import annotations

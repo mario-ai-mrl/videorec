@@ -31,6 +31,14 @@ import static org.mockito.Mockito.when;
  * Failure-path API tests. The recall orchestrator is replaced by a Mockito mock so that timeout,
  * channel-error, total-recall-failure and partial-result outcomes can be injected deterministically
  * while the real ranking, reranking, fallback, H2 logging and HTTP layers still run.
+ *
+ * <p><b>中文学习说明：</b>这是“失败路径”的集成测试。它只把 {@link RecallOrchestrator} 换成
+ * Mockito mock，用 {@code when(...).thenReturn/thenThrow(...)} 注入各种结局：整体超时 →
+ * {@code overall_timeout}（空 fused，但保留超时 trace）；所有通道异常 → {@code recall_error}；
+ * 编排器本身抛异常 → {@code internal_error}；部分通道降级但仍有可用候选 → 正常返回并保留 trace；
+ * 候选全部被过滤 → {@code filtered_empty}；未知用户/无正反馈 → 在召回前短路（验证 never 调用）。
+ * 兜底时 API 仍是 200 且 {@code fallback=true}，并照常写 rec_log。排序/重排/兜底/H2/HTTP 都是真的。
+ * 读它时可以注意如何用 Mockito 精确控制时间语义、如何断言“失败时返回的是 200 + 可解释原因”。</p>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "videorec.data-dir=src/test/resources/fixture",

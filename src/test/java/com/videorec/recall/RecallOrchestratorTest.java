@@ -12,6 +12,16 @@ import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 并行召回编排器的并发/超时测试。
+ *
+ * <p>中文学习说明：这里用 lambda 造 4 个可控 {@link RecallChannel}（正常/慢/抛异常/等待
+ * latch），验证：四路先全部提交再按配额顺序收集（并行，不串行累加耗时）；慢或抛异常的通道
+ * 只损失自己的配额，其它通道照常贡献；所有通道异常 → 空结果但 {@code overallTimedOut=false}；
+ * 到整体 deadline 时提前结束等待、标记每路 timeout、fused 为空；deadline 早已过期时一个任务
+ * 都不提交；融合结果与 {@code selected} 计数对应配额。注意测试用 {@code CountDownLatch}
+ * 而不是 long sleep 来“卡住”通道，并给超时阈值留余量，避免机器慢时误抖。</p>
+ */
 class RecallOrchestratorTest {
 
     private static final RecallRequest REQUEST = new RecallRequest(1L, 1_800_000_000L,

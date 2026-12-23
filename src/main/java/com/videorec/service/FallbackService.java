@@ -21,10 +21,20 @@ import java.util.Set;
  * <p>Fallback items still obey the safety rules: offline / blacklisted videos are never returned and
  * duplicated titles (case/whitespace-insensitive) are shown once. Called for missing users, users
  * without positive history, recall timeout / error and when rerank leaves nothing.</p>
+ *
+ * <p><b>中文学习说明：</b>兜底的目标是“<b>有内容可看</b>”，而不是个性化。总共四轮取数：
+ * ① 热榜里没看过的 → ② 全站在架视频按播放量补足没看过的 → 仍然不够且用户有已看记录时 →
+ * ③ 重扫热榜（<b>放宽已看</b>）→ ④ 重扫全站按播放量（放宽已看）。只有前两轮能把条数填满，
+ * 后两轮根本不会执行。为什么允许放宽已看：极端用户可能把能看的都看过了，这时返回“看过的好内容”
+ * 比返回空列表/不足条数更合理；文案里带“已看放宽”提示。安全性不放松：下架/黑名单永不出现、
+ * 同一视频不重复、规范化后同名标题只出现一次（跨轮也去重）。分数只用于排序观感：热榜项用
+ * 归一化热榜分，补位项用 0.5×播放量/最大播放量；{@code RecommendService} 会把它们标为
+ * {@code fallback_hot} 来源。注意它直接读内存快照，不查用户表、不写日志（调用方负责写 rec_log）。</p>
  */
 @Service
 public class FallbackService {
 
+    /** 兜底条目：video + 分数（热榜归一化分或 0.5×播放比）+ 中文原因（会展示给用户，也在测试中断言）。 */
     public record FallbackItem(Video video, double score, String reason) {
     }
 
@@ -34,6 +44,12 @@ public class FallbackService {
         this.store = store;
     }
 
+    /**
+     * 按热榜→播放量、先排除已看→必要时放宽已看的顺序，返回最多 {@code count} 条可用的兜底结果。
+     *
+     * <p>中文：{@code watched} 可为 null；{@code count<=0} 返回空。方法无状态、不访问数据库，
+     * 所以可以脱离 Spring 直接单测。</p>
+     */
     public List<FallbackItem> fallback(Set<Long> watched, int count) {
         if (count <= 0) {
             return List.of();
@@ -45,6 +61,8 @@ public class FallbackService {
 
         double maxHot = store.maxHotScore();
         long maxPlay = store.maxPlayCount();
+        // 第 1 轮：热榜（已按名次排好），跳过下架、已看、已选、重名标题。用 picked 与 seenTitles 两个集合
+        // 分别防“同一视频”和“不同视频但同名”的重复——跨轮也复用，保证全局不重复。
         for (InMemoryStore.HotEntry entry : store.hotEntries()) {
             if (result.size() >= count) {
                 break;
@@ -57,11 +75,14 @@ public class FallbackService {
                 continue;
             }
             picked.add(video.id());
+            // 热榜项分数 = 热榜分 / 榜首分，落在 (0,1]；给用户观感上比补位项更“热”。
             double score = maxHot > 0 ? entry.score() / maxHot : 0.0;
             result.add(new FallbackItem(video, score, "热门兜底 · 第" + entry.rankNo() + "名"));
         }
 
         if (result.size() < count) {
+            // 第 2 轮：热榜不够就补全站播放量高的其它在架视频。这里不走热榜已选的，按 playCount 降序、
+            // id 升序（并列时确定）。计算 maxPlay 的播放量归一化让补位分不超过 0.5。
             List<Video> rest = new ArrayList<>();
             for (Video video : store.allVideos()) {
                 if (video.available() && !excluded.contains(video.id()) && !picked.contains(video.id())) {
@@ -86,6 +107,7 @@ public class FallbackService {
             // Last resort: the user has already watched nearly everything. Availability and title
             // dedupe still hold; only the "recently watched" preference is relaxed so a fallback
             // response is never empty while the catalog has content.
+            // 中文：只有 watched 非空才需要放宽已看（否则前两轮已能遍历所有候选）；文案标明“已看放宽”。
             for (InMemoryStore.HotEntry entry : store.hotEntries()) {
                 if (result.size() >= count) {
                     break;
@@ -103,6 +125,8 @@ public class FallbackService {
             }
         }
         if (result.size() < count && !excluded.isEmpty()) {
+            // 第 4 轮：放宽已看后的全站播放量补位。如果这里仍不足 count，只可能是全站可推内容就不够，
+            // 或者同名去重把剩余的都消掉了——不是逻辑错误。
             List<Video> remaining = new ArrayList<>();
             for (Video video : store.allVideos()) {
                 if (video.available() && !picked.contains(video.id())) {

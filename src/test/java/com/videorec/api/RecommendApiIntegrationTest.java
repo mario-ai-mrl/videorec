@@ -23,6 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * rerank -> H2 chain; deterministic fixture data makes the expected id order exact.
  *
  * <p>The mutation tests (report / rec-log assertions) run last via {@code @Order}.</p>
+ *
+ * <p><b>中文学习说明：</b>这是“从 HTTP 到数据库”的端到端测试：真实 Spring 上下文 + 随机端口 +
+ * 真实的 controller → service → recall → rank → rerank → H2 链路，加上仓库里提交的 30 视频夹具，
+ * 不 mock 推荐链路。夹具固定时钟（2027-01-15T08:00:00Z）与确定性数据让“精确 id 顺序”可断言；
+ * 写操作测试用 {@code @Order} 排在只读测试之后，避免上报/日志污染前面的断言。读它时注意每条
+ * 测试先断言 HTTP 状态，再断言业务不变量（去重、限额、已看、兜底原因、rec_log 行）——这是写接口
+ * 测试时值得模仿的结构。若只看一个测试类来学“系统怎么被验证”，就看这个。</p>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "videorec.data-dir=src/test/resources/fixture",

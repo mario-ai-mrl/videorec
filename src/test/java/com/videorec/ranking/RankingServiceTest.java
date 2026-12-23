@@ -13,6 +13,15 @@ import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * 打分公式的纯单元测试（不启动 Spring）。
+ *
+ * <p>中文学习说明：用 Mockito mock 出 {@link InMemoryStore} 的少量数据 + 手写
+ * {@code QuotaFuser.FusedCandidate} + 固定 {@code now}，逐项验证
+ * {@code final = 0.60*recall + 0.25*hotNorm + 0.15*freshness}、新鲜度半衰期、下架/黑名单/未知
+ * 影片被丢弃、同分排序与 tie-break。学“如何给纯计算类写快速、确定的单测”：不依赖数据库/时钟/
+ * 随机数，所有时间都用常量 NOW 表达。</p>
+ */
 class RankingServiceTest {
 
     private static final long NOW = 1_800_000_000L;

@@ -7,3 +7,6 @@ target/
 *.iml
 .DS_Store
 *.log
+# Python bytecode caches
+__pycache__/
+*.pyc

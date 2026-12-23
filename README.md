@@ -8,6 +8,7 @@
 - 技术栈：Java 17 language level（实际构建用 JDK 21.0.10）、Spring Boot 3.3.5、Maven 3.9.9、H2 2.2.224（MySQL 兼容模式）、JUnit 5 + MockMvc
 - 默认端口：`8080`
 - 详细实测与局限：[docs/RESULTS.md](docs/RESULTS.md)
+- 学习指南（中文注释版源码导读）：[docs/LEARNING.md](docs/LEARNING.md)
 
 ---
 
