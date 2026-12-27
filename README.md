@@ -2,10 +2,10 @@
 
 **VideoRec v0.1** 是一个从零实现、单机可运行的短视频推荐系统 MVP。它把一条完整推荐链路真正跑起来：MovieLens 1M 离线准备 → H2 持久化 → 4 路召回 → 并行调用与超时 → 配额融合 → 规则排序 → 过滤/打散 → 热门兜底 → 行为上报与请求日志 → 可复现基准。
 
-> 当前状态：**可运行、可测试、可复现的 v0.1 MVP（仅后端 API，无前端页面）**。本文所有“实测”均来自本机真实运行；未实现的能力在[实现 vs 计划](#实现-vs-计划未实现项)中单列，不冒充已实现。
+> 当前状态：**可运行、可测试、可复现的 v0.1 MVP（后端 API + 原生静态推荐前台；无真实视频流）**。本文所有“实测”均来自本机真实运行；未实现的能力在[实现 vs 计划](#实现-vs-计划未实现项)中单列，不冒充已实现。
 
 - 版本：`0.1.0`
-- 技术栈：Java 17 language level（实际构建用 JDK 21.0.10）、Spring Boot 3.3.5、Maven 3.9.9、H2 2.2.224（MySQL 兼容模式）、JUnit 5 + MockMvc
+- 技术栈：Java 17 language level（实际构建用 JDK 21.0.10）、Spring Boot 3.3.5、Maven 3.9.9、H2 2.2.224（MySQL 兼容模式）、JUnit 5 + MockMvc；前台为原生 HTML/CSS/JS（零构建、零第三方运行时依赖）
 - 默认端口：`8080`
 - 详细实测与局限：[docs/RESULTS.md](docs/RESULTS.md)
 - 学习指南（中文注释版源码导读）：[docs/LEARNING.md](docs/LEARNING.md)
@@ -16,7 +16,8 @@
 
 | 验证 | 命令 | 真实结果 |
 | --- | --- | --- |
-| 自动化测试 | `mvn test` | **51/51 通过**（31 单元 + 20 MockMvc 集成；0 failed / 0 error / 0 skipped） |
+| 自动化测试 | `mvn test` | **52/52 通过**（31 单元 + 21 MockMvc 集成；0 failed / 0 error / 0 skipped） |
+| 前台联调 | Headless Edge（CDP，1440 桌面 + 390 移动） | **按 ID 状态恢复 57/57 + 旧功能回归 57/57**；所有 `/api` 请求均返回 2xx，行为 2/3/4/5/6 均 accepted，0 未捕获异常 / 0 控制台错误 |
 | 目标压测 · 第 1 轮 | `benchmark.py --rate 1000 --concurrency 64 --duration 30 --warmup 8`（seed 20261223） | **999.9 QPS**，P99 **12.65 ms**，错误率 0%，30,000 请求 |
 | 目标压测 · 第 2 轮 | 同上（seed 20261224） | **1000.0 QPS**，P99 **6.40 ms**，错误率 0%，30,000 请求 |
 | 闭环容量补测 | `benchmark.py --rate 0 --concurrency 32 --duration 20 --warmup 5` | **2603.2 QPS**，P99 51.03 ms，错误率 0%，52,093 请求 |
@@ -74,7 +75,7 @@ python scripts/prepare_data.py --reference-time 2026-12-23T12:00:00Z
 mvn test
 ```
 
-预期：`Tests run: 51, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（本机约 8 秒）。集成测试使用 `src/test/resources/fixture/`（30 条视频 / 7 个用户 / 40 条行为 / 110 条相似关系的独立夹具，内存 H2，固定时钟 `2027-01-15T08:00:00Z`），不读取 `.local/`。
+预期：`Tests run: 52, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（本机约 8 秒）。集成测试使用 `src/test/resources/fixture/`（30 条视频 / 7 个用户 / 40 条行为 / 110 条相似关系的独立夹具，内存 H2，固定时钟 `2027-01-15T08:00:00Z`），不读取 `.local/`。
 
 ### 3. 打包并启动
 
@@ -84,6 +85,8 @@ java -jar target/videorec-0.1.0.jar --videorec.data-dir=.local
 ```
 
 启动日志会打印导入进度；本机首次导入 `1,000,209` 条行为的启动耗时约为 **13.3 秒**（用户 80 ms、视频 44 ms、行为 13.3 s、相似度 316 ms），完成后端口 `8080` 就绪。等健康检查返回 `UP` 后再压测/调用。H2 文件在 `.local/db/videorec.mv.db`，重复启动会复用已有表（不会重复导入；要干净重建可删除 `.local/db/`）。
+
+启动后浏览器打开 **<http://127.0.0.1:8080/>** 即可看到推荐前台。静态页面已经打进 jar，不需要 Node 构建，也不需要另外启动前端服务。
 
 ### 4. 冒烟请求（另开一个终端）
 
@@ -98,6 +101,20 @@ curl -I "http://127.0.0.1:8080/covers/2762.svg"
 ```
 
 > Windows PowerShell 下 `curl` 可能是 `Invoke-WebRequest` 的别名，请用 `curl.exe` 或 `Invoke-RestMethod`；`-d` 的 JSON 单引号在 PowerShell 中不适用。若用 `mvn spring-boot:run`，可执行 `mvn spring-boot:run -Dspring-boot.run.arguments="--videorec.data-dir=.local"`。
+
+---
+
+## 前台页面
+
+打开 `http://127.0.0.1:8080/`，默认以观众 `1` 进入「私人放映单」，也可以直接打开 `/?userId=2` 或在右上角输入观众 ID 切换。页面由 Spring Boot 直接托管 `src/main/resources/static/`，已包含在可执行 jar 中。
+
+- **推荐片单**：选片 Hero + 20 张推荐卡片。Hero 先展示首选影片；右侧「这次推荐怎么来的」读取真实响应中的 4 路 `channelTrace`（配额、候选、入选、耗时）以及 `requestId`、`costMs`、兜底状态和回退原因；页脚读取 `/api/v1/health` 展示片库量。
+- **找片**：支持按片名/类目/作者搜索、类目 chip、按推荐顺序/综合分/片长排序、清除筛选；没有匹配项时给出空状态。
+- **详情与模拟播放**：点片名打开详情弹窗；「播放预览」只打开一个**模拟播放器**——按时长推进进度条并支持暂停/继续/关闭清理，不请求视频流，没有真实画面和声音。
+- **反馈闭环**：打开详情、播放预览、喜欢、收藏、看完会分别上报 `actionType` `2/3/5/6/4`，并带上当前推荐的 `requestId`；同类按钮会在 Hero、片单卡片和详情弹窗间同步状态。点击「重新推荐」会为同一观众发起新请求；已交互的影片按后端规则在下一轮避开。
+- **状态持久化与我的记录**：页面启动或切换观众后调用 `GET /api/v1/action/state?userId=...`，按 `videoId` 把服务端已有的喜欢/收藏/看完状态恢复到 Hero、片单卡片和详情弹窗；刷新页面、关闭重开或切回同一观众仍保持，切换不同观众互不影响。右上角「我的记录」弹出该观众的服务端记录（按最近行为倒序、带喜欢/收藏/看完徽标与统计），记录可直接打开详情或进入模拟播放；加载、空状态、失败重试与手机单列滚动均已适配。
+- **适配与无障碍**：桌面 4 列 → 平板 2 列 → 手机 1 列；390 px 宽度无横向滚动。语义化结构、可见焦点、带名称的控件、`prefers-reduced-motion` 都已处理。
+- **零前端依赖**：`index.html` + `styles.css` + `app.js` + `favicon.svg`，无 npm 包、无 CDN、无第三方字体；封面全部来自后端已有的 `/covers/{videoId}.svg`（封面上的文字/配色由后端生成）。
 
 ---
 
@@ -199,6 +216,33 @@ curl -I "http://127.0.0.1:8080/covers/2762.svg"
 ```
 
 （上面是测试夹具时钟下的真实示例；`createTime` 使用应用的演示时钟：默认冻结在 `manifest.referenceTime`，不是系统时间。）校验失败返回 400，用户/视频不存在返回 404，均不写库。**没有做幂等/去重**：同一 `requestId` 可以被多次上报，每次都会新增一行 `user_action`（`origin='report'`）。允许上报不存在的 `requestId`（记 NULL/原值，不做外键校验）。
+
+### `GET /api/v1/action/state`
+
+按观众 ID 读取持久的正反馈状态：只包含 `4 finish（看完）`、`5 like（喜欢）`、`6 favorite（收藏）`，不含点击/播放/曝光流水。`userId` 必填；缺少或类型不对返回 400（`BAD_REQUEST`），`<= 0` 返回 400 `INVALID_USER_ID`，用户不存在返回 404 `USER_NOT_FOUND`。POST 写入后立即可读取。
+
+返回该用户所有有正反馈的视频，每个视频一条（不是每条行为一条）：`actionTypes` 是升序去重后的类型；`count` 是视频数；`items` 按 `lastActionTime` 倒序、再按 `videoId` 升序；`lastActionTime` 使用演示时钟。记录不限于近 7 天，因此即使视频已被推荐链路的“近 7 天已看”规则过滤掉，也仍会返回，供「我的记录」展示。
+
+真实返回（2026-12-27 本机预览回归后 `userId=1` 的节选；此前用户 1 的种子状态为 45 条，回归新增一条看完后为 46 条）：
+
+```json
+{
+  "userId": 1,
+  "count": 46,
+  "items": [
+    {
+      "videoId": 2762,
+      "title": "Sixth Sense, The (1999)",
+      "coverUrl": "/covers/2762.svg",
+      "duration": 148,
+      "categoryName": "惊悚",
+      "authorName": "创作者028",
+      "actionTypes": [4, 5],
+      "lastActionTime": 1798027200
+    }
+  ]
+}
+```
 
 ### `GET /api/v1/rec/logs`
 
@@ -401,7 +445,7 @@ finalScore = 0.60 × recallScore            # 融合后的召回分 [0,1]，多�
 mvn test
 ```
 
-本机真实结果（2026-12-23）：**Tests run: 51, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 7.772 s**（首次完整运行）。文档完成后的最终复跑 `mvn -q test` 退出码 0；`target/surefire-reports/TEST-*.xml` 汇总仍为 51 tests / 0 failures / 0 errors / 0 skipped（测试类耗时合计约 4.55 s）。
+本机真实结果（2026-12-27，增补按 ID 状态接口后）：`mvn -q test` 退出码 0；`target/surefire-reports/TEST-*.xml` 汇总 **52 tests / 0 failures / 0 errors / 0 skipped**（7 个测试类耗时合计 6.521 s），其中 `RecommendApiIntegrationTest` 由 14 条增至 15 条。2026-12-23 的基线为 51 tests / 7.772 s，本次新增了 `GET /api/v1/action/state` 的契约、错误与上报后即时读取用例。
 
 | 测试类 | 数量 | 覆盖重点 |
 | --- | --- | --- |
@@ -410,12 +454,13 @@ mvn test
 | `RankingServiceTest` | 5 | 打分公式、新鲜度衰减与未来时间钳制、下架/黑名单过滤、tie-break、空输入 |
 | `RerankServiceTest` | 8 | 已看过滤、标题归一化去重、作者上限、类目上限、窗口打散改变顺序、限额窗口穿透、少候选、count 截断 |
 | `TitlesTest` | 3 | 标题规范化边界（大小写/空白/空串） |
-| `RecommendApiIntegrationTest` | 14 | MockMvc + 夹具：默认/home 全 4 路、count 上限与边界、未知用户/无历史兜底、上报后下一次推荐立即生效、rec_log 归因、上报校验/404、health、封面、错误体 |
+| `RecommendApiIntegrationTest` | 15 | MockMvc + 夹具：默认/home 全 4 路、count 上限与边界、未知用户/无历史兜底、上报后下一次推荐立即生效、rec_log 归因、上报校验/404、health、封面、错误体、按 ID 读取喜欢/收藏/看完状态（4/5/6、排序计数、参数/404、上报后即时可见） |
 | `TimeoutFallbackIntegrationTest` | 6 | 可注入故障通道：单路慢/整体超时/单路异常/全部失败/过滤为空兜底/已看放宽 |
 
 - 测试用 `SpringBootTest` + `MockMvc`，H2 内存库（`jdbc:h2:mem:...;MODE=MySQL;DB_CLOSE_DELAY=-1`），`videorec.data-dir=src/test/resources/fixture`，测试内用独立 bean/配置注入慢通道或异常通道，不依赖时间或网络。
 - 测试断言里包含真实语义：成功响应没有 `fallbackReason`（`non_null` 省略）；`fallback=true` 的 `recallChannel` 为 `fallback_hot`；`userId=1` 的已看为 `{1,2,5}`（夹具），`user4` 全看完触发 `filtered_empty` 且出现“已看放宽”；`user7` 上报 like 后下一次推荐变成非兜底并出现 itemcf 候选等。
 - `mvn test` 在干净环境（只源码 + fixture；没有 `.local`、没有 MovieLens）通过；对源码/夹具的修改后可重复运行。
+- 前台使用临时 Headless Edge（CDP）脚本做真实页面联调（脚本不随仓库提交，2026-12-27）：按 ID 状态持久化专项 **57/57** 通过（种子 45 条状态回填、页面 62 个按钮同步、喜欢/收藏后刷新仍在、记录弹窗/记录详情、跨观众隔离、390 移动无溢出；31 个 API 请求 2xx，行为 2/5/6 accepted，0 未捕获异常 / 0 控制台错误）；旧功能回归 **57/57** 通过（推荐、筛选、排序、详情、模拟播放、看完、重新推荐、切观众、错误提示与无障碍检查；15 个 API 请求 2xx，行为 2/3/4/5 accepted，0 未捕获异常 / 0 控制台错误）。专项脚本重启服务后首次填入基础数据，旧功能回归则在另一次全新启动上运行，两者互不污染。
 
 ---
 
@@ -468,15 +513,16 @@ videorec/
 │   │                TagRecallChannel, NewContentRecallChannel, RecallOrchestrator,
 │   │                QuotaFuser, RecallRequest
 │   ├── ranking/     RankingService, RerankService
-│   ├── repo/        UserHistoryRepository, ActionRepository, RecLogRepository
+│   ├── repo/        UserHistoryRepository, ActionRepository, ActionStateRepository, RecLogRepository
 │   ├── service/     RecommendService, FallbackService, ActionService, RecLogService
 │   ├── support/     ApiExceptionHandler, BadRequestException, NotFoundException, Titles
 │   └── web/         RecommendController, ActionController, RecLogController,
 │                    HealthController, CoverController
 ├── src/main/resources/
 │   ├── application.yml
-│   └── db/schema.sql
-├── src/test/java/com/videorec/     7 个测试类 + HttpJson 辅助（51 tests）
+│   ├── db/schema.sql
+│   └── static/                     推荐前台：index.html、styles.css、app.js、favicon.svg
+├── src/test/java/com/videorec/     7 个测试类 + HttpJson 辅助（52 tests）
 ├── src/test/resources/fixture/     30 视频 / 7 用户 / 40 行为 的独立夹具
 └── .local/                         运行期数据（gitignore；prepare_data.py 生成）
 ```
@@ -493,7 +539,8 @@ videorec/
 | v1 规则排序 + 近 7 天已看过滤 + 下架/黑名单 + 标题去重 + 作者/类目限额 + 窗口打散 | ✅ 已实现 | 权重/窗口/上限可配；单测 + 集成测试 |
 | 空/新用户、无历史、超时、异常、过滤为空时 Top200 热门兜底 | ✅ 已实现 | `fallback` + `fallbackReason` + 已看放宽；6 类原因 |
 | H2 持久化（8 张表）+ 启动导入 + 行为上报 + rec_log | ✅ 已实现 | H2 file（MySQL 模式）；上报同步写库；每请求一条日志 |
-| JUnit + MockMvc 测试 / 可复现基准 / 200 用户回放 | ✅ 已实现 | 51 测试；3 次压测；见 RESULTS |
+| 前台推荐页面 | ✅ 已实现（静态演示） | 原生 HTML/CSS/JS 单页；推荐、搜索筛选排序、详情、模拟播放、行为上报、按观众 ID 恢复状态与「我的记录」；无真实视频流 |
+| JUnit + MockMvc 测试 / 可复现基准 / 200 用户回放 | ✅ 已实现 | 52 测试；3 次压测；见 RESULTS |
 | Redis / 分布式缓存 | ❌ 未实现（planned） | 用进程内只读 `InMemoryStore` 替代；仅支持单实例，不能多副本共享 |
 | MySQL | ❌ 未实现（planned） | 无 MySQL 服务/驱动；仅 H2 MySQL 兼容模式，SQL 未在 MySQL 上验证 |
 | 向量召回 / embedding 检索 | ❌ 未实现（planned） | 4 路召回不含向量；不宣称已做 |
@@ -502,7 +549,7 @@ videorec/
 | 消息队列 / 异步上报 / 幂等 | ❌ 未实现（planned） | 上报同步写 H2、无去重；同一 requestId 可多次上报 |
 | A/B 实验、在线指标、转化归因报表 | ❌ 未实现（planned） | 只有 requestId 归因字段与原始日志；无分析/实验平台 |
 | 鉴权 / 限流 / 多租户 / 审计 | ❌ 未实现（planned） | MVP 为本地无鉴权 API |
-| 前端/页面、Docker、K8s、多实例部署 | ❌ 未实现（planned） | 仅 Spring Boot 后端 + 脚本；无容器化 |
+| Docker、K8s、多实例部署 | ❌ 未实现（planned） | 仅 Spring Boot + 脚本；无容器化 |
 | 内存占用 / 长时间稳定性 / 混合读写 / 远程压测 | ⚠️ 未验证 | 未测；压测仅 localhost 单机、仅 `/recommend`、30s/20s；见局限 |
 
 ---
@@ -520,6 +567,7 @@ videorec/
 - **已看过滤**仅看 7 天窗口内 `actionType 3..7`；更早看过的可能再次出现（这是窗口设定，不是 bug）。兜底的第 3/4 轮会放宽已看并明确在 `reason` 标注。
 - **配置**：`videorec.data-dir` 用绝对路径时必须同步覆盖 `spring.datasource.url`（见 yml 注释）；默认相对路径 `./.local` 无需。
 - **无鉴权/无限流**：任何能访问 8080 的客户端都可写行为/读日志；仅适合本地 demo。
+- **前台是演示型静态页**：没有登录/注册，观众仅通过 ID 切换；播放器只模拟进度而不是真实视频播放；推荐、健康检查与行为上报调用后端，搜索、筛选、排序等交互在浏览器本地完成。
 - **并发与一致性**：行为上报是同步单条 INSERT；`rec_log` 以 requestId 主键写入；同一毫秒的排序/读取未做可串行化事务保证，但读模型（用户历史）是每次请求 SQL 实时查询。
 - **未测试**：`mvn` 在无网络环境的冷缓存、其他 JVM/OS、极端用户输入（超长字符串等除校验外的攻击面）未系统测试；没有 Java 侧 code coverage 报告。
 

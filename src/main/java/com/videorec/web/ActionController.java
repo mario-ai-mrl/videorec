@@ -2,14 +2,18 @@ package com.videorec.web;
 
 import com.videorec.dto.ActionReportRequest;
 import com.videorec.dto.ActionReportResponse;
+import com.videorec.dto.ActionStateResponse;
 import com.videorec.service.ActionService;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Behaviour reporting entry point: {@code POST /api/v1/action/report}.
+ * Behaviour entry points: {@code POST /api/v1/action/report} and
+ * {@code GET /api/v1/action/state?userId=...}.
  *
  * <p><b>中文学习说明：</b>与 RecommendController 同样保持“薄控制器”。`@RequestBody(required=false)`
  * 让“完全没带 body”时控制器收到 null，再由 ActionService 抛 `BadRequestException("BAD_REQUEST",
@@ -32,5 +36,15 @@ public class ActionController {
     // @RequestBody 默认要求 Content-Type: application/json；不是 JSON 会被 handler 映射为 400。
     public ActionReportResponse report(@RequestBody(required = false) ActionReportRequest request) {
         return actionService.report(request);
+    }
+
+    /**
+     * Restores a user's durable like/favorite/finish state after a page reload or user switch.
+     * Missing/invalid userId is handled by Spring as 400; the service also rejects non-positive
+     * values and unknown users.
+     */
+    @GetMapping("/action/state")
+    public ActionStateResponse state(@RequestParam("userId") long userId) {
+        return actionService.state(userId);
     }
 }

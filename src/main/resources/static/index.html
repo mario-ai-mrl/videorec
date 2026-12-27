@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090b11">
+    <meta name="description" content="VideoRec 私人放映单：看看 4 路召回和规则重排为你挑出了哪些内容。">
+    <title>VideoRec · 私人放映单</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#recommendations">跳到推荐片单</a>
+
+<!-- Inline icon sprite：页面不依赖任何外部图片、字体或 CDN。 -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.3v13.4a.8.8 0 0 0 1.22.68l10.7-6.7a.8.8 0 0 0 0-1.36L8.72 4.62A.8.8 0 0 0 7.5 5.3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0-14.9-3L3 11"/><path d="M3 4v7h7"/><path d="M4 13a8.1 8.1 0 0 0 14.9 3L21 13"/><path d="M21 20v-7h-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.1 6.2L20 10.3l-5.9 2.1L12 18.5l-2.1-6.1L4 10.3l5.9-2.1L12 2Z" fill="currentColor" stroke="none"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4.2 2.5 17.5A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+</svg>
+
+<noscript>
+    <div class="noscript">推荐页面需要启用 JavaScript 才能加载。</div>
+</noscript>
+
+<header class="site-header" id="siteHeader">
+    <div class="shell header-inner">
+        <a class="brand" href="#top" aria-label="VideoRec 首页">
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span>
+            <span class="brand-name">VideoRec</span>
+            <span class="brand-badge">放映单</span>
+        </a>
+        <nav class="main-nav" aria-label="页面导航">
+            <a class="is-current" href="#top" aria-current="page">发现</a>
+            <a href="#recommendations">片单</a>
+            <a href="#recap">推荐说明</a>
+        </nav>
+        <form class="user-form" id="userForm" novalidate>
+            <label for="userIdInput">观众</label>
+            <div class="user-field">
+                <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                <span class="hash" aria-hidden="true">#</span>
+                <input id="userIdInput" name="userId" type="text" inputmode="numeric" pattern="[0-9]*"
+                       maxlength="16" value="1" autocomplete="off" spellcheck="false" aria-label="观众 ID">
+            </div>
+            <button class="btn btn-outline btn-compact" type="submit">切换</button>
+        </form>
+    </div>
+</header>
+
+<main class="shell main-content" id="top">
+    <section class="hero" id="hero" aria-label="今晚首选" aria-busy="true">
+        <div class="hero-art skeleton" aria-hidden="true"></div>
+        <div class="hero-copy" aria-hidden="true">
+            <div class="skeleton sk-line sk-w-36"></div>
+            <div class="skeleton sk-title"></div>
+            <div class="skeleton sk-title sk-title-short"></div>
+            <div class="skeleton sk-line sk-w-52"></div>
+            <div class="skeleton sk-block"></div>
+            <div class="skeleton sk-line sk-w-28"></div>
+        </div>
+    </section>
+
+    <div class="lower-layout">
+        <section class="catalog" id="recommendations" aria-labelledby="catalogTitle">
+            <header class="catalog-head">
+                <div>
+                    <p class="section-kicker">THE LINEUP</p>
+                    <h2 id="catalogTitle">你的专属片单</h2>
+                </div>
+                <div class="catalog-actions">
+                    <button class="btn btn-outline btn-compact records-btn" id="recordsBtn" type="button"
+                            aria-haspopup="dialog" aria-controls="recordsDialog" aria-busy="false">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+                        <span class="records-label">我的记录</span>
+                        <span class="records-count" id="recordsCount" aria-hidden="true">0</span>
+                    </button>
+                    <button class="btn btn-outline btn-compact refresh-btn" id="refreshBtn" type="button">
+                        <svg class="icon refresh-icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                        <span data-refresh-label>重新推荐</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="toolbar">
+                <div class="chips" id="categoryChips" role="group" aria-label="按类目筛选片单"></div>
+                <div class="toolbar-row">
+                    <label class="search-box" for="searchInput">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <span class="sr-only">搜索片单</span>
+                        <input id="searchInput" type="search" placeholder="搜索片名、类目或作者" autocomplete="off" spellcheck="false">
+                    </label>
+                    <label class="sort-box" for="sortSelect">
+                        <span class="sr-only">排序方式</span>
+                        <select id="sortSelect">
+                            <option value="recommended">推荐顺序</option>
+                            <option value="score-desc">推荐分从高到低</option>
+                            <option value="duration-asc">时长从短到长</option>
+                            <option value="duration-desc">时长从长到短</option>
+                        </select>
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+                    </label>
+                </div>
+            </div>
+
+            <div class="result-line">
+                <p id="resultSummary" aria-live="polite">正在准备你的片单…</p>
+                <button class="text-btn" id="clearFilters" type="button" hidden>清除筛选</button>
+            </div>
+
+            <div class="video-grid" id="grid" aria-live="polite" aria-busy="true"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></div>
+                <h3>没有找到匹配的影片</h3>
+                <p>换个关键词，或者清除筛选，看看全部推荐。</p>
+                <button class="btn btn-secondary btn-compact" type="button" data-clear-filters>清除筛选</button>
+            </div>
+        </section>
+
+        <aside class="sidebar" id="recap" aria-label="本次推荐说明">
+            <section class="panel explain-panel" aria-labelledby="explainTitle">
+                <p class="panel-kicker">BEHIND THE PICKS</p>
+                <h2 id="explainTitle">这次推荐怎么来的</h2>
+                <p class="explain-summary" id="explainSummary" aria-live="polite">正在整理本次推荐路径…</p>
+
+                <div class="fallback-notice" id="fallbackNotice" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                    <div>
+                        <strong>本次走了热门兜底</strong>
+                        <p id="fallbackReasonText"></p>
+                    </div>
+                </div>
+
+                <div class="channel-list" id="channelList" aria-live="polite">
+                    <div class="skeleton channel-skeleton"></div>
+                    <div class="skeleton channel-skeleton"></div>
+                    <div class="skeleton channel-skeleton"></div>
+                    <div class="skeleton channel-skeleton"></div>
+                </div>
+
+                <dl class="recap-meta">
+                    <div class="recap-row">
+                        <dt>请求耗时</dt>
+                        <dd id="costMs">—</dd>
+                    </div>
+                    <div class="recap-row">
+                        <dt>结果来源</dt>
+                        <dd id="sourceMode">—</dd>
+                    </div>
+                    <div class="recap-row recap-row-id">
+                        <dt>请求编号</dt>
+                        <dd>
+                            <code id="requestId">—</code>
+                            <button class="copy-btn" id="copyRequestBtn" type="button" aria-label="复制请求编号" title="复制请求编号" disabled>
+                                <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                            </button>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="panel tips-panel" aria-labelledby="tipsTitle">
+                <p class="panel-kicker">FEEDBACK LOOP</p>
+                <h2 id="tipsTitle">点一下，推荐会变</h2>
+                <ol class="tips-list">
+                    <li>
+                        <span class="tip-num">01</span>
+                        <div>
+                            <strong>你的互动会被记录</strong>
+                            <p>打开详情、播放预览、喜欢或收藏，都会通过行为接口写入 H2。喜欢、收藏与看完按观众 ID 保存。</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-num">02</span>
+                        <div>
+                            <strong>下一次推荐立刻读取</strong>
+                            <p>点「重新推荐」，新的行为就会参与打分与过滤。</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-num">03</span>
+                        <div>
+                            <strong>近 7 天看过的会避开</strong>
+                            <p>播放、看完、喜欢、收藏过的内容，下次会从片单里移出。</p>
+                        </div>
+                    </li>
+                </ol>
+                <p class="tip-note">这里展示的是真实的推荐接口返回。只是没有视频流，所有“播放”都是界面演示。</p>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="VideoRec 回到顶部">
+                <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span>
+                <span class="brand-name">VideoRec</span>
+            </a>
+            <p>把推荐算法的来龙去脉，摊开给你看。</p>
+        </div>
+        <div class="footer-stats" id="healthStats" aria-live="polite">正在读取本地片库信息…</div>
+        <p class="footer-note">演示界面 · 不含真实视频流 · 封面由本地生成</p>
+    </div>
+</footer>
+
+<div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<dialog class="modal detail-modal" id="detailDialog" aria-labelledby="detailTitle">
+    <div class="detail-shell" id="detailContent"></div>
+</dialog>
+
+<dialog class="modal records-modal" id="recordsDialog" aria-labelledby="recordsTitle">
+    <div class="records-shell" id="recordsContent"></div>
+</dialog>
+
+<dialog class="modal player-modal" id="playerDialog" aria-labelledby="playerTitle">
+    <div class="player-shell" id="playerContent"></div>
+</dialog>
+</body>
+</html>

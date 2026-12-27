@@ -93,6 +93,14 @@ class RecommendApiIntegrationTest {
         return out;
     }
 
+    private static List<Integer> numbers(JsonNode array) {
+        List<Integer> out = new ArrayList<>();
+        for (JsonNode node : array) {
+            out.add(node.asInt());
+        }
+        return out;
+    }
+
     private static void assertTrace(JsonNode trace, String channel, int quota, int candidates,
                                     int selected, String status, boolean timedOut) {
         assertThat(trace.path("channel").asText()).isEqualTo(channel);
@@ -382,6 +390,50 @@ class RecommendApiIntegrationTest {
 
     @Test
     @Order(11)
+    void actionStateReturnsSeededStableStatesForRequestedUser() {
+        // User 7 only has a click (type 2); unlike/favorite/finish are the only recoverable states.
+        JsonNode user7 = getOk("/api/v1/action/state?userId=7");
+        assertThat(user7.path("userId").asLong()).isEqualTo(7L);
+        assertThat(user7.path("count").asInt()).isZero();
+        assertThat(user7.path("items").size()).isZero();
+
+        // User 1 has finish(4), like(5), finish(4) on videos 5, 2, 1 (newest first by event time);
+        // their old click (video 10) and play (video 8) must not be returned as stable state.
+        JsonNode user1 = getOk("/api/v1/action/state?userId=1");
+        assertThat(user1.path("userId").asLong()).isEqualTo(1L);
+        assertThat(user1.path("count").asInt()).isEqualTo(3);
+        assertThat(ids(user1.path("items"))).containsExactly(1L, 2L, 5L);
+        JsonNode first = user1.path("items").get(0);
+        assertThat(first.path("videoId").asLong()).isEqualTo(1L);
+        assertThat(first.path("title").asText()).isEqualTo("样本影片01");
+        assertThat(first.path("coverUrl").asText()).isEqualTo("/covers/1.svg");
+        assertThat(first.path("duration").asInt()).isEqualTo(75);
+        assertThat(first.path("categoryName").asText()).isEqualTo("动画");
+        assertThat(first.path("authorName").asText()).isEqualTo("创作者101");
+        assertThat(numbers(first.path("actionTypes"))).containsExactly(4);
+        assertThat(first.path("lastActionTime").asLong()).isEqualTo(1799913600L);
+        assertThat(numbers(user1.path("items").get(1).path("actionTypes"))).containsExactly(5);
+        assertThat(numbers(user1.path("items").get(2).path("actionTypes"))).containsExactly(4);
+
+        // Another user's many play actions (type 3) are excluded; only the finish state remains.
+        JsonNode user4 = getOk("/api/v1/action/state?userId=4");
+        assertThat(ids(user4.path("items"))).containsExactly(1L);
+        assertThat(numbers(user4.path("items").get(0).path("actionTypes"))).containsExactly(4);
+
+        JsonNode user6 = getOk("/api/v1/action/state?userId=6");
+        assertThat(ids(user6.path("items"))).containsExactly(11L);
+        assertThat(numbers(user6.path("items").get(0).path("actionTypes"))).containsExactly(5);
+
+        assertError(http.get("/api/v1/action/state"), 400, "BAD_REQUEST");
+        assertError(http.get("/api/v1/action/state?userId=0"), 400, "INVALID_USER_ID");
+        assertError(http.get("/api/v1/action/state?userId=-1"), 400, "INVALID_USER_ID");
+        assertError(http.get("/api/v1/action/state?userId=abc"), 400, "BAD_REQUEST");
+        assertError(http.get("/api/v1/action/state?userId=999999"), 404, "USER_NOT_FOUND");
+        assertError(http.post("/api/v1/action/state?userId=1", "{}"), 405, "METHOD_NOT_ALLOWED");
+    }
+
+    @Test
+    @Order(12)
     void reportPersistsAndChangesNextRecommendationAndLogs() {
         // ---- before: user 7 only clicked (type 2); no positive history -> hot fallback.
         JsonNode before = getOk("/api/v1/recommend?userId=7");
@@ -418,6 +470,19 @@ class RecommendApiIntegrationTest {
         assertThat(report.path("actionType").asInt()).isEqualTo(5);
         assertThat(report.path("requestId").asText()).isEqualTo(beforeRequestId);
         assertThat(report.path("createTime").asLong()).isEqualTo(1800000000L);
+
+        // The new like is immediately readable for this user only; metadata comes from the catalog.
+        JsonNode stateAfterLike = getOk("/api/v1/action/state?userId=7");
+        assertThat(stateAfterLike.path("count").asInt()).isEqualTo(1);
+        JsonNode liked = stateAfterLike.path("items").get(0);
+        assertThat(liked.path("videoId").asLong()).isEqualTo(4L);
+        assertThat(liked.path("title").asText()).isEqualTo("样本影片04");
+        assertThat(liked.path("coverUrl").asText()).isEqualTo("/covers/4.svg");
+        assertThat(liked.path("duration").asInt()).isEqualTo(120);
+        assertThat(liked.path("categoryName").asText()).isEqualTo("悬疑");
+        assertThat(liked.path("authorName").asText()).isEqualTo("创作者104");
+        assertThat(numbers(liked.path("actionTypes"))).containsExactly(5);
+        assertThat(liked.path("lastActionTime").asLong()).isEqualTo(1800000000L);
 
         // ---- after: the like seeds recall; video 4 is now watched and must not be recommended.
         JsonNode after = getOk("/api/v1/recommend?userId=7");
@@ -458,10 +523,25 @@ class RecommendApiIntegrationTest {
         // Both rows share create_time, so the repository's tie-break is request_id DESC.
         assertThat(logsArray.get(0).path("requestId").asText())
                 .isGreaterThan(logsArray.get(1).path("requestId").asText());
+
+        // More reports on the same video merge into one item; duplicate likes collapse and a
+        // click (type 2) stays out of the recoverable state.
+        for (int actionType : new int[]{5, 6, 4, 2}) {
+            String extraBody = "{\"userId\":7,\"videoId\":4,\"actionType\":" + actionType + "}";
+            HttpJson.Resp extra = http.post("/api/v1/action/report", extraBody);
+            assertThat(extra.status()).as(extra.body()).isEqualTo(200);
+            assertThat(extra.json().path("accepted").asBoolean()).isTrue();
+        }
+        JsonNode merged = getOk("/api/v1/action/state?userId=7");
+        assertThat(merged.path("count").asInt()).isEqualTo(1);
+        assertThat(merged.path("items").size()).isEqualTo(1);
+        assertThat(merged.path("items").get(0).path("videoId").asLong()).isEqualTo(4L);
+        assertThat(numbers(merged.path("items").get(0).path("actionTypes"))).containsExactly(4, 5, 6);
+        assertThat(merged.path("items").get(0).path("lastActionTime").asLong()).isEqualTo(1800000000L);
     }
 
     @Test
-    @Order(12)
+    @Order(13)
     void recLogsEndpointChecksLimitsOrderAndFilters() {
         JsonNode all = getOk("/api/v1/rec/logs?limit=100");
         assertThat(all.path("count").asInt()).isEqualTo(all.path("logs").size());
@@ -503,7 +583,7 @@ class RecommendApiIntegrationTest {
     }
 
     @Test
-    @Order(13)
+    @Order(14)
     void coverEndpointServesDeterministicSvgAndRejectsUnknownFiles() {
         HttpJson.Resp cover = http.get("/covers/19.svg");
         assertThat(cover.status()).isEqualTo(200);
@@ -519,7 +599,7 @@ class RecommendApiIntegrationTest {
     }
 
     @Test
-    @Order(14)
+    @Order(15)
     void unknownRoutesAndWrongMethodsUseStableErrors() {
         assertError(http.get("/api/v1/does-not-exist"), 404, "NOT_FOUND");
         assertError(http.post("/api/v1/recommend?userId=1", "{}"), 405, "METHOD_NOT_ALLOWED");

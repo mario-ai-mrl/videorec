@@ -3,15 +3,23 @@ package com.videorec.service;
 import com.videorec.config.VideoRecProperties;
 import com.videorec.data.InMemoryStore;
 import com.videorec.domain.ActionType;
+import com.videorec.domain.Video;
 import com.videorec.dto.ActionReportRequest;
 import com.videorec.dto.ActionReportResponse;
+import com.videorec.dto.ActionStateResponse;
 import com.videorec.repo.ActionRepository;
+import com.videorec.repo.ActionStateRepository;
 import com.videorec.repo.UserHistoryRepository;
 import com.videorec.support.BadRequestException;
 import com.videorec.support.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Validates and persists behaviour actions reported by the client. Writes go straight to H2
@@ -31,14 +39,17 @@ import java.time.Clock;
 public class ActionService {
 
     private final ActionRepository actionRepository;
+    private final ActionStateRepository actionStateRepository;
     private final UserHistoryRepository historyRepository;
     private final InMemoryStore store;
     private final VideoRecProperties properties;
     private final Clock clock;
 
-    public ActionService(ActionRepository actionRepository, UserHistoryRepository historyRepository,
-                         InMemoryStore store, VideoRecProperties properties, Clock clock) {
+    public ActionService(ActionRepository actionRepository, ActionStateRepository actionStateRepository,
+                         UserHistoryRepository historyRepository, InMemoryStore store,
+                         VideoRecProperties properties, Clock clock) {
         this.actionRepository = actionRepository;
+        this.actionStateRepository = actionStateRepository;
         this.historyRepository = historyRepository;
         this.store = store;
         this.properties = properties;
@@ -113,6 +124,55 @@ public class ActionService {
         long actionId = actionRepository.insert(userId, videoId, actionType, rating,
                 playDurationSec == null ? 0 : playDurationSec, scene, device, requestId, "report", now);
         return new ActionReportResponse(actionId, true, userId, videoId, actionType, requestId, now);
+    }
+
+    /**
+     * Returns the durable interaction state for one user: finish(4), like(5), favorite(6).
+     *
+     * <p><b>中文学习说明：</b>写接口 POST /action/report 会把行为落入 user_action；此读接口按
+     * userId 把「完播 / 喜欢 / 收藏」重新聚合成每个视频一组状态。曝光/点击/播放不在结果里，
+     * 因为它们是可重复的事件，不是应该跨刷新保留的按钮状态。查询不读缓存，上报成功后立即生效；
+     * 推荐列表因“近 7 天已看”过滤掉某视频，也不会让它从这份状态里消失。返回项附带视频展示
+     * 字段，按最近一次稳定行为时间倒序、同一时间按 videoId 升序，前端可以直接渲染“我的片单”。</p>
+     */
+    public ActionStateResponse state(long userId) {
+        if (userId <= 0) {
+            throw new BadRequestException("INVALID_USER_ID", "userId must be a positive integer");
+        }
+        if (!historyRepository.userExists(userId)) {
+            throw new NotFoundException("USER_NOT_FOUND", "User " + userId + " does not exist");
+        }
+
+        Map<Long, MutableState> statesByVideo = new LinkedHashMap<>();
+        for (ActionStateRepository.StateRow row : actionStateRepository.positiveStates(userId)) {
+            MutableState state = statesByVideo.computeIfAbsent(row.videoId(), ignored -> new MutableState());
+            state.actionTypes.add(row.actionType());
+            state.lastActionTime = Math.max(state.lastActionTime, row.lastActionTime());
+        }
+
+        List<ActionStateResponse.VideoState> items = new ArrayList<>(statesByVideo.size());
+        for (Map.Entry<Long, MutableState> entry : statesByVideo.entrySet()) {
+            Video video = store.video(entry.getKey());
+            if (video == null) {
+                // Foreign keys and ActionService.report make this unreachable for valid data; skip
+                // defensively rather than fail the whole list on an orphaned history row.
+                continue;
+            }
+            MutableState state = entry.getValue();
+            items.add(new ActionStateResponse.VideoState(
+                    video.id(), video.title(), video.coverUrl(), video.durationSec(),
+                    video.categoryName(), video.authorName(),
+                    List.copyOf(state.actionTypes), state.lastActionTime));
+        }
+        items.sort(Comparator.comparingLong(ActionStateResponse.VideoState::lastActionTime)
+                .reversed().thenComparingLong(ActionStateResponse.VideoState::videoId));
+        return new ActionStateResponse(userId, items.size(), items);
+    }
+
+    /** Mutable accumulator local to one state() call; never shared beyond the request. */
+    private static final class MutableState {
+        private final List<Integer> actionTypes = new ArrayList<>(3);
+        private long lastActionTime = Long.MIN_VALUE;
     }
 
     /**

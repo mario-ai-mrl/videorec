@@ -74,6 +74,8 @@ Total time:  7.772 s
 
 - 写完 README / RESULTS 后的最终复跑（`mvn -q test`）：退出码 0；`target/surefire-reports/TEST-*.xml` 汇总 **51 tests / 0 failures / 0 errors / 0 skipped**（各类耗时合计 4.55 s：3.56 + 0.742 + 0.056 + 0.011 + 0.019 + 0.161 + 0.003）。`-q` 下日志里出现的调用栈来自“单路异常/超时”测试的有意异常日志，不是测试失败（failures/errors 为 0 可证）。
 
+> 2026-12-27 增补 `GET /api/v1/action/state`（按观众 ID 读取喜欢/收藏/看完状态）后的复跑：`mvn -q test` 退出码 0；`target/surefire-reports/TEST-*.xml` 汇总 **52 tests / 0 failures / 0 errors / 0 skipped**（7 个测试类耗时合计 6.521 s），其中 `RecommendApiIntegrationTest` 为 15 条（新增状态契约、错误处理和上报后即时可见性测试）。上面 2026-12-23 的 51 tests 摘要保留为当时基线；当前数量以下表和本次复跑为准。
+
 | 测试类 | 数量 | 类型 |
 | --- | --- | --- |
 | `QuotaFuserTest` | 9 | 单元（JUnit 5） |
@@ -81,12 +83,12 @@ Total time:  7.772 s
 | `RankingServiceTest` | 5 | 单元 |
 | `RerankServiceTest` | 8 | 单元 |
 | `TitlesTest` | 3 | 单元 |
-| `RecommendApiIntegrationTest` | 14 | 集成（`@SpringBootTest` + MockMvc + 内存 H2 + 夹具） |
+| `RecommendApiIntegrationTest` | 15 | 集成（`@SpringBootTest` + MockMvc + 内存 H2 + 夹具） |
 | `TimeoutFallbackIntegrationTest` | 6 | 集成（可注入慢/异常通道验证超时与兜底） |
-| **合计** | **51** | 31 单元 + 20 集成 |
+| **合计** | **52** | 31 单元 + 21 集成 |
 
 - 干净环境可重复：集成测试使用 `src/test/resources/fixture/`（30 视频 / 7 用户 / 40 行为 / 110 相似对 / 30 热榜）+ `jdbc:h2:mem:...`，不读取 `.local/`、MovieLens 或网络，不依赖真实时钟（演示时钟固定为 `2027-01-15T08:00:00Z`）。
-- 覆盖点（详见 [README](../README.md#测试)）：配额分配与融合去重、4 路并行/单路超时/整体超时/异常/全部失败、打分公式/新鲜度/下架黑名单、已看过滤/标题去重/同作者 2 条/同类目 4 条/窗口打散、接口成功/边界/错误体、`POST /action/report` 持久化及“下一次推荐立即生效”、`rec_log` 归因、兜底 `missing_user`/`no_history`/`filtered_empty`/`overall_timeout` 等。
+- 覆盖点（详见 [README](../README.md#测试)）：配额分配与融合去重、4 路并行/单路超时/整体超时/异常/全部失败、打分公式/新鲜度/下架黑名单、已看过滤/标题去重/同作者 2 条/同类目 4 条/窗口打散、接口成功/边界/错误体、`POST /action/report` 持久化及“下一次推荐立即生效”、`GET /action/state` 按 ID 回读 4/5/6 状态及错误处理、`rec_log` 归因、兜底 `missing_user`/`no_history`/`filtered_empty`/`overall_timeout` 等。
 - 没有伪造指标：所有断言针对真实返回值/真实 H2 状态；超时用测试 bean 注入的延时通道产生，不依赖 `Thread.sleep` 竞速（夹具测试里另有放宽阈值，避免跨机 CI 抖动；具体见测试源码）。
 - 未生成 JaCoCo/覆盖率报告；未专门统计代码覆盖率数字。
 

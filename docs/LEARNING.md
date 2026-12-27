@@ -53,7 +53,7 @@ curl "http://127.0.0.1:8080/api/v1/rec/logs?userId=1&limit=3"
 
 > 重点：`mvn test` 用**提交的夹具**（30 视频 / 7 用户 / 40 行为 / 固定时钟 `2027-01-15T08:00:00Z`），不读 `.local`，也不访问网络。真实数据只在手动演示/压测时由 `prepare_data.py` 生成到 gitignored 的 `.local/`。
 
-`mvn test` 真实结果 **51/51 通过**（31 单元 + 20 集成，0 failed / 0 error / 0 skipped）。测试就是可执行的规格：想确认某条规则，先找对应测试。
+`mvn test` 真实结果 **52/52 通过**（31 单元 + 21 集成，0 failed / 0 error / 0 skipped；2026-12-27 增补按 ID 状态接口后）。测试就是可执行的规格：想确认某条规则，先找对应测试。
 
 ---
 
@@ -231,7 +231,7 @@ curl "http://127.0.0.1:8080/api/v1/rec/logs?userId=1&limit=3"
 
 | 类 | 数量 | 钉住什么 |
 | --- | --- | --- |
-| `api/RecommendApiIntegrationTest` | 14 | 真实 HTTP 全链路：健康检查/时钟、四路召回、cap、边界已看、全部看过 → 放宽兜底、无历史/未知用户、参数错误、上报校验且不落库、上报后下一轮变化 + rec_log、日志分页/过滤、封面、404/405 |
+| `api/RecommendApiIntegrationTest` | 15 | 真实 HTTP 全链路：健康检查/时钟、四路召回、cap、边界已看、全部看过 → 放宽兜底、无历史/未知用户、参数错误、上报校验且不落库、上报后下一轮变化 + rec_log、按 ID 读取喜欢/收藏/看完状态（带 4/5/6 汇总与错误处理）、日志分页/过滤、封面、404/405 |
 | `api/TimeoutFallbackIntegrationTest` | 6 | mock 编排器注入 `overall_timeout` / `recall_error` / `internal_error` / 部分降级 / `filtered_empty` / 提前短路 |
 | `ranking/RankingServiceTest` | 5 | 公式与权重、过滤、同分 tie-break、未来发布时间钳制、空输入 |
 | `ranking/RerankServiceTest` | 8 | 已看、标题、作者/类目上限、窗口打散、窗口阻挡跳跃、截断、空输入 |
