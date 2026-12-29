@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "generator": "scripts/prepare_data.py",
+  "seed": 42,
+  "referenceTime": "2026-12-23T12:00:00Z",
+  "referenceEpochSeconds": 1798027200,
+  "dataset": {
+    "name": "MovieLens 1M (ml-1m)",
+    "source": "GroupLens Research, https://grouplens.org/datasets/movielens/1m/",
+    "note": "Raw ratings/users/movies are NOT committed. Movie facts are real; timestamps and video metadata are synthetic (see timeModel / metadataSynthesis).",
+    "rawCounts": {
+      "users": 6040,
+      "movies": 3883,
+      "ratings": 1000209
+    }
+  },
+  "counts": {
+    "categories": 18,
+    "users": 6040,
+    "videos": 3883,
+    "offlineVideos": 79,
+    "blacklistedVideos": 30,
+    "actions": 1000209,
+    "positiveRatings": 575281,
+    "itemSimilarityPairs": 80106,
+    "hotVideos": 200,
+    "newWindowAvailableVideos": 393,
+    "actionsInRecentWindow": 81639,
+    "positivesInRecentWindow": 48215
+  },
+  "timeModel": {
+    "type": "per-user synthetic replay timeline (order preserved, original timestamps discarded)",
+    "actionSpacingHours": 12,
+    "maxOffsetHours": 24,
+    "recentWindowDays": 7,
+    "explanation": "For each user, sorted actions are placed 12h apart; the latest action is 0-24h before referenceTime. Last 7d therefore contains each user's latest ~12-14 actions.",
+    "meanRecentWatchedActionsPerUser": 11.28
+  },
+  "metadataSynthesis": {
+    "seed": 42,
+    "category": "first MovieLens genre (Chinese label)",
+    "tags": "all MovieLens genres (Chinese) + one deterministic vibe tag",
+    "vibeTags": [
+      "治愈",
+      "热血",
+      "烧脑",
+      "轻松",
+      "经典",
+      "宝藏"
+    ],
+    "author": "category-specific author pool, 7 per category; authorId=1+(categoryId-1)*7+slot",
+    "durationSec": "45..584 deterministic hash",
+    "publishTime": "10% within newWindowDays before referenceTime, rest uniformly in 14..730 days before",
+    "offlineRate": 0.02,
+    "blacklistRate": 0.01,
+    "playCount": "(positiveRatings + 0.35*ratingCount) * (15..200) + 50",
+    "ratingToAction": {
+      "5": 5,
+      "4": 4,
+      "3": 3,
+      "2": 2,
+      "1": 1
+    },
+    "actionWeights": {
+      "1": 0.1,
+      "2": 0.5,
+      "3": 1.0,
+      "4": 2.0,
+      "5": 3.0,
+      "6": 4.0,
+      "7": 3.0
+    },
+    "watchedActionTypes": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "itemcf": {
+    "type": "item-item cosine similarity on binary positive feedback (rating >= 4)",
+    "userHistoryLimit": 80,
+    "topK": 40,
+    "minCooccurrence": 5,
+    "minScore": 0.05,
+    "usersWithHistory": 6038,
+    "itemsWithNeighbours": 2532,
+    "avgNeighboursPerItem": 20.63
+  },
+  "hot": {
+    "windowDays": 7,
+    "limit": 200,
+    "weights": {
+      "1": 0.1,
+      "2": 0.5,
+      "3": 1.0,
+      "4": 2.0,
+      "5": 3.0,
+      "6": 4.0,
+      "7": 3.0
+    },
+    "score": "sum of action weights in [referenceTime - window, referenceTime]",
+    "topVideoIds": [
+      2762,
+      2858,
+      3578,
+      2396,
+      3114,
+      3793,
+      2987,
+      296,
+      2997,
+      1617
+    ]
+  },
+  "newContentWindowDays": 14,
+  "files": {
+    "categories.csv": {
+      "bytes": 430,
+      "sha256": "9d57db7b4a3efb572345b7c1ed8ed07bc2bf9abc33ff2f97a69530b9f18c0fe2",
+      "rows": 18
+    },
+    "users.csv": {
+      "bytes": 333681,
+      "sha256": "605c999a4a82db96b56532ff07404baffb536eb6a59f45bb7315e169fcfb9d3a",
+      "rows": 6040
+    },
+    "videos.csv": {
+      "bytes": 478068,
+      "sha256": "9799e6fd11c9a0216e387db4fe55ed17c6c12c3b36bfd6d16be3118662749b36",
+      "rows": 3883
+    },
+    "user_actions.csv": {
+      "bytes": 43425626,
+      "sha256": "f4984f1257b9b573dfc2ac8cd14a6d2fb22e3515ff858c83dbc9e973abb14694",
+      "rows": 1000209
+    },
+    "item_similarity.csv": {
+      "bytes": 1525185,
+      "sha256": "c42852a3d947460ca67aaf556afaf85baee92598351abb4294e32984b22888f1",
+      "rows": 80106
+    },
+    "hot_videos.csv": {
+      "bytes": 2865,
+      "sha256": "284c481c7d0ddf802976dd22cf0d4592ba78c7dd65f1bbdcc5c709998c9a60c9",
+      "rows": 200
+    }
+  },
+  "columns": {
+    "categories.csv": [
+      "id",
+      "name",
+      "source_genre",
+      "movie_count"
+    ],
+    "users.csv": [
+      "id",
+      "username",
+      "gender",
+      "age",
+      "occupation",
+      "tags",
+      "create_time"
+    ],
+    "videos.csv": [
+      "id",
+      "title",
+      "category_id",
+      "tags",
+      "duration_sec",
+      "author_id",
+      "author_name",
+      "cover_url",
+      "play_count",
+      "like_count",
+      "status",
+      "blacklisted",
+      "publish_time",
+      "create_time"
+    ],
+    "user_actions.csv": [
+      "user_id",
+      "video_id",
+      "action_type",
+      "rating",
+      "play_duration_sec",
+      "scene",
+      "device",
+      "origin",
+      "create_time"
+    ],
+    "item_similarity.csv": [
+      "item_id",
+      "similar_item_id",
+      "score",
+      "cooccur"
+    ],
+    "hot_videos.csv": [
+      "rank_no",
+      "video_id",
+      "score"
+    ]
+  }
+}
