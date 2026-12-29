@@ -4,7 +4,7 @@
 
 > 当前状态：**可运行、可测试、可复现的 v0.1 MVP（后端 API + 原生静态推荐前台；无真实视频流）**。本文所有“实测”均来自本机真实运行；未实现的能力在[实现 vs 计划](#实现-vs-计划未实现项)中单列，不冒充已实现。
 
-> **公网部署状态（2026-12-29）**：已在 `deploy` 分支准备 Docker 部署包（预构建 jar + 56.9 MB 紧凑演示库 + manifest），但**尚未上线**。Render 免费实例创建时会弹出 Add Card（$1 临时验证，不是扣费）；Hugging Face 计算型 Space 需 PRO，Koyeb 控制台已停止对外，Zeabur 将于 2026-12-31 关停。当前可用演示仍是本机 `http://localhost:8080`；若要公网发布，在 Render 绑定一次支付方式后按 [deploy 分支说明](https://github.com/mario-ai-mrl/videorec/blob/deploy/deploy/README.md) 操作即可。
+> **在线演示（2026-12-29 上线）**：<https://mario-videorec.onrender.com/>。部署在 Render 免费实例（0.1 CPU / 512 MB RAM；闲置约 15 分钟后休眠，下次访问需约 50 秒唤醒）；部署包在 `deploy` 分支。演示库为 MovieLens 1M 生成的 56.9 MB 紧凑 H2 快照（`rec_log` 已清空），容器重启后数据恢复初始状态。免费 CPU 上 `tag` / `new` 召回偶尔超过 80 ms 会按设计超时降级，未超时时 4 路正常。
 
 - 版本：`0.1.0`
 - 技术栈：Java 17 language level（实际构建用 JDK 21.0.10）、Spring Boot 3.3.5、Maven 3.9.9、H2 2.2.224（MySQL 兼容模式）、JUnit 5 + MockMvc；前台为原生 HTML/CSS/JS（零构建、零第三方运行时依赖）
@@ -125,7 +125,11 @@ docker run --rm -p 10000:10000 videorec-demo
 
 在 Render 上创建 Web Service 时选 Public Git Repository → `https://github.com/mario-ai-mrl/videorec`，Branch 选 `deploy`，Language 选 Docker，Region 选 Singapore，Health Check Path 填 `/api/v1/health`，Compute 选 Free（$0/月，0.1 CPU / 512 MB）。免费实例闲置 15 分钟后休眠，首次访问需约一分钟唤醒；容器文件系统是临时的，重启后演示数据恢复初始状态。
 
-> 2026-12-29 实测：按上述免费配置提交时，Render 仍弹出 Add Card，要求添加支付方式并做 $1 临时验证；由于这一步未完成，服务没有创建，公网 URL 尚不存在。
+**线上实例（2026-12-29）**：服务名 `mario-videorec`，Service ID `srv-dcpq32fb9u1s738c3i1g`，区域 Singapore，Compute Free，`https://mario-videorec.onrender.com/`。Render 在创建免费服务时会弹出 Add Card（$1 临时授权，不是扣费）；添加支付方式后首次部署成功（构建 1m33s，应用启动 51.5s）。
+
+免费 0.1 vCPU 实例额外设置了 `VIDEOREC_RECALL_CHANNEL_TIMEOUT_MS=80` 与 `VIDEOREC_RECALL_OVERALL_TIMEOUT_MS=250`，只用于让部署演示更常返回完整 4 路（本地基准仍为 20/120 ms）。4 路在预热后通常全部返回 `ok`；偶发超时会按原设计减少对应配额，`channelTrace` 会标明 `ok` / `timeout`，必要时使用热门兜底。
+
+线上验收：`GET /` 200（`VideoRec · 私人放映单`）；`GET /api/v1/health` 为 `UP`（3,883 影片 / 6,040 用户 / 1,000,213 条行为 / 演示时钟 `2026-12-23T12:00:00Z`）；`GET /api/v1/recommend?userId=1&scene=home&device=web&count=20` 返回 20 条，预热后 4 路 `channelTrace` 均为 `ok`；Headless Edge 打开公网首页无 console error、无失败请求。
 
 ---
 
@@ -389,7 +393,7 @@ finalScore = 0.60 × recallScore            # 融合后的召回分 [0,1]，多�
 
 - 使用 **MovieLens 1M**（GroupLens Research，https://grouplens.org/datasets/movielens/1m/ ）。原始文件位于 `../.tmp-dataset/ml-1m/{users,movies,ratings}.dat`，**只读、不复制、不提交进仓库**。
 - MovieLens 1M 自带 Usage License：仅可用于研究目的、不得声称 University of Minnesota/GroupLens 背书、再分发需另行许可、未经许可不得用于商业或收入用途。完整条款见你本地 `ml-1m/README`（官方 https://files.grouplens.org/datasets/movielens/ml-1m-README.txt ）；使用本仓库数据准备脚本即表示你同意该许可与引用要求（F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM TIST）。
-- **代码**采用 MIT License（见 `LICENSE`）。MovieLens 数据不在 MIT 覆盖范围内，不随仓库分发。
+- **代码**采用 MIT License（见 `LICENSE`）。MovieLens 数据不在 MIT 覆盖范围内：`main` 不分发数据文件，`deploy` 分支只附带在线演示用的派生快照，仍受原 Usage License 约束。
 - 说明：电影标题/类型、用户、评分事实来自 MovieLens；**时间线、视频元数据（作者、时长、发布时间、播放/点赞数、标签文案）是脚本确定性合成的**，不是真实业务数据。
 
 ### `scripts/prepare_data.py` 做什么
@@ -574,7 +578,7 @@ videorec/
 | 消息队列 / 异步上报 / 幂等 | ❌ 未实现（planned） | 上报同步写 H2、无去重；同一 requestId 可多次上报 |
 | A/B 实验、在线指标、转化归因报表 | ❌ 未实现（planned） | 只有 requestId 归因字段与原始日志；无分析/实验平台 |
 | 鉴权 / 限流 / 多租户 / 审计 | ❌ 未实现（planned） | MVP 为本地无鉴权 API |
-| Docker 部署包（`deploy` 分支） | ✅ 已准备，未上线 | 预构建 jar + 紧凑 H2 演示库；`Dockerfile` 按 512 MB 容器调优；Render 创建免费服务需 Add Card，未完成绑定 |
+| Docker 部署包（`deploy` 分支） | ✅ 已上线 | 预构建 jar + 紧凑 H2 演示库；`Dockerfile` 按 512 MB 容器调优；Render 免费实例（0.1 CPU / 512 MB），`https://mario-videorec.onrender.com/` |
 | K8s、多实例部署 | ❌ 未实现（planned） | 仅单实例；内存状态与 H2 file 不支持多副本 |
 | 内存占用 / 长时间稳定性 / 混合读写 / 远程压测 | ⚠️ 未验证 | 未测；压测仅 localhost 单机、仅 `/recommend`、30s/20s；见局限 |
 
@@ -602,5 +606,5 @@ videorec/
 ## License
 
 - 代码：MIT，见 [`LICENSE`](LICENSE)。
-- 数据：MovieLens 1M 由 GroupLens Research 提供，遵循其独立的 Usage License（见“来源与许可”）；本仓库**不包含**原始/衍生的 MovieLens 数据文件，`.local/` 输出被 `.gitignore` 忽略，测试夹具是自造的小数据。
+- 数据：MovieLens 1M 由 GroupLens Research 提供，遵循其独立的 Usage License（见“来源与许可”）；`main` **不包含**原始/衍生的 MovieLens 数据文件，`.local/` 输出被 `.gitignore` 忽略，测试夹具是自造的小数据。`deploy` 分支为在线演示附带由 MovieLens 1M 生成的派生 H2 快照，仅用于该演示，不在 MIT 覆盖范围内。
 - 本项目与 University of Minnesota / GroupLens 无关联，也未获得其背书。
