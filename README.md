@@ -4,6 +4,8 @@
 
 > 当前状态：**可运行、可测试、可复现的 v0.1 MVP（后端 API + 原生静态推荐前台；无真实视频流）**。本文所有“实测”均来自本机真实运行；未实现的能力在[实现 vs 计划](#实现-vs-计划未实现项)中单列，不冒充已实现。
 
+> **公网部署状态（2026-12-29）**：已在 `deploy` 分支准备 Docker 部署包（预构建 jar + 56.9 MB 紧凑演示库 + manifest），但**尚未上线**。Render 免费实例创建时会弹出 Add Card（$1 临时验证，不是扣费）；Hugging Face 计算型 Space 需 PRO，Koyeb 控制台已停止对外，Zeabur 将于 2026-12-31 关停。当前可用演示仍是本机 `http://localhost:8080`；若要公网发布，在 Render 绑定一次支付方式后按 [deploy 分支说明](https://github.com/mario-ai-mrl/videorec/blob/deploy/deploy/README.md) 操作即可。
+
 - 版本：`0.1.0`
 - 技术栈：Java 17 language level（实际构建用 JDK 21.0.10）、Spring Boot 3.3.5、Maven 3.9.9、H2 2.2.224（MySQL 兼容模式）、JUnit 5 + MockMvc；前台为原生 HTML/CSS/JS（零构建、零第三方运行时依赖）
 - 默认端口：`8080`
@@ -50,7 +52,7 @@
 
 - **进程内只读视图**：`InMemoryStore` 在启动时加载视频元数据、ItemCF 相似度、热门榜；只读并发安全。H2 负责持久化：种子数据（用户/视频/行为/相似度/热门）和运行时数据（上报、请求日志）。
 - **4 路召回全部真实实现**，结果经 `QuotaFuser` 合并去重；每路返回来源、分数、可解释 `reason`。
-- **无 Redis / 无 MySQL 服务 / 无 Docker**：用 H2 file + 进程内缓存替代，详见“实现 vs 计划”。
+- **本地运行无 Redis / 无 MySQL 服务 / 无 Docker 依赖**：用 H2 file + 进程内缓存替代，详见“实现 vs 计划”；Docker 部署包单独放在 `deploy` 分支。
 
 ---
 
@@ -107,6 +109,23 @@ curl -I "http://127.0.0.1:8080/covers/2762.svg"
 ```
 
 > Windows PowerShell 下 `curl` 可能是 `Invoke-WebRequest` 的别名，请用 `curl.exe` 或 `Invoke-RestMethod`；`-d` 的 JSON 单引号在 PowerShell 中不适用。若用 `mvn spring-boot:run`，可执行 `mvn spring-boot:run -Dspring-boot.run.arguments="--videorec.data-dir=.local"`。
+
+---
+
+## 公网部署（Docker，`deploy` 分支）
+
+`main` 只保留源码与文档。`deploy` 分支额外包含 `Dockerfile`、由本分支源码构建的 `deploy/video-rec.jar`，以及从 MovieLens 1M 生成的 56.9 MB 紧凑 H2 演示库（`deploy/data`，`rec_log` 已清空；原始 CSV 不进仓库）。镜像按 512 MB 容器限制堆与 Tomcat 线程，启动时禁用 CSV 重新导入并读取 manifest 中的演示时钟。
+
+```bash
+git switch deploy
+docker build -t videorec-demo .
+docker run --rm -p 10000:10000 videorec-demo
+# 打开 http://localhost:10000/
+```
+
+在 Render 上创建 Web Service 时选 Public Git Repository → `https://github.com/mario-ai-mrl/videorec`，Branch 选 `deploy`，Language 选 Docker，Region 选 Singapore，Health Check Path 填 `/api/v1/health`，Compute 选 Free（$0/月，0.1 CPU / 512 MB）。免费实例闲置 15 分钟后休眠，首次访问需约一分钟唤醒；容器文件系统是临时的，重启后演示数据恢复初始状态。
+
+> 2026-12-29 实测：按上述免费配置提交时，Render 仍弹出 Add Card，要求添加支付方式并做 $1 临时验证；由于这一步未完成，服务没有创建，公网 URL 尚不存在。
 
 ---
 
@@ -555,7 +574,8 @@ videorec/
 | 消息队列 / 异步上报 / 幂等 | ❌ 未实现（planned） | 上报同步写 H2、无去重；同一 requestId 可多次上报 |
 | A/B 实验、在线指标、转化归因报表 | ❌ 未实现（planned） | 只有 requestId 归因字段与原始日志；无分析/实验平台 |
 | 鉴权 / 限流 / 多租户 / 审计 | ❌ 未实现（planned） | MVP 为本地无鉴权 API |
-| Docker、K8s、多实例部署 | ❌ 未实现（planned） | 仅 Spring Boot + 脚本；无容器化 |
+| Docker 部署包（`deploy` 分支） | ✅ 已准备，未上线 | 预构建 jar + 紧凑 H2 演示库；`Dockerfile` 按 512 MB 容器调优；Render 创建免费服务需 Add Card，未完成绑定 |
+| K8s、多实例部署 | ❌ 未实现（planned） | 仅单实例；内存状态与 H2 file 不支持多副本 |
 | 内存占用 / 长时间稳定性 / 混合读写 / 远程压测 | ⚠️ 未验证 | 未测；压测仅 localhost 单机、仅 `/recommend`、30s/20s；见局限 |
 
 ---
