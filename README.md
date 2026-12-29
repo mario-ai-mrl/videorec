@@ -88,6 +88,12 @@ java -jar target/videorec-0.1.0.jar --videorec.data-dir=.local
 
 启动后浏览器打开 **<http://127.0.0.1:8080/>** 即可看到推荐前台。静态页面已经打进 jar，不需要 Node 构建，也不需要另外启动前端服务。
 
+#### 在 IDEA 里启动前台
+
+项目自带共享运行配置 `.run/VideoRec Frontend.run.xml`（显示名为 **VideoRec 前台**）。在 IDEA 右上角的运行配置下拉框中选中它并点击 Run 即可：它会构建并启动同一个 Spring Boot 应用，等 `8080` 端口就绪后自动用默认浏览器打开 `http://localhost:8080/`。
+
+前台没有单独的 npm 命令或前端进程，页面由 Spring Boot 直接托管；原有的 `VideoRecApplication` 配置也能打开前台，只是不会自动拉起浏览器。同一个 `8080` 端口同时只能运行一个实例，重新启动前先停掉正在运行的配置。
+
 ### 4. 冒烟请求（另开一个终端）
 
 ```bash

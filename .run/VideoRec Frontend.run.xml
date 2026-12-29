@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="VideoRec 前台" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="videorec" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.videorec.VideoRecApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+      <option name="LaunchBrowser.Before.Run" url="http://localhost:8080/" />
+    </method>
+  </configuration>
+</component>
